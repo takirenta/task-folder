@@ -830,7 +830,7 @@ function detailTaskMine(box,x){
     data.tasks=data.tasks.filter(s=>s.id!==t.id); selected=""; commit();
   }));
   box.append(a);
-  box.append(el("div","note","更新 "+fmtTime(t.updatedAt)+"　相談や連絡は、メールや口頭で。"));
+  box.append(el("div","note","更新 "+fmtTime(t.updatedAt)));
 }
 function detailTaskReadOnly(box,x){
   const t=x.t;

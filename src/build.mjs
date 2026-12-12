@@ -61,7 +61,6 @@ function html(p){
     <div class="keys">
       <span><kbd>N</kbd>新規</span><span><kbd>↑</kbd><kbd>↓</kbd>移動</span><span><kbd>Enter</kbd>開く</span>
       <span><kbd>Space</kbd>完了</span><span><kbd>/</kbd>検索</span>
-      <span>台帳だけです。連絡はメールや口頭で。</span>
     </div>
   </main>
   <aside class="detail" id="detail"></aside>
