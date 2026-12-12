@@ -8,15 +8,12 @@ const css = fs.readFileSync(path.join(DIR,'style.css'),'utf8')
 .detail .field input#d-title{font-size:17px;font-weight:700}
 `;
 const js = fs.readFileSync(path.join(DIR,'app.js'),'utf8');
-/* 配るのは2種類だけ。係員用は人数分コピーして名前を変える。
-   ひな形の id は空で、初回接続のときにファイル名から決めて中へ固定される。 */
+/* 全員同じひな形。人数分コピーし、初回接続で表示名・役職・直属の上司を決める。 */
 const FILES_TO_BUILD = [
-  {file:'上司.html', label:'上司',
-   data:{schema:2, kind:'boss', id:'boss', name:'上司', initialized:true,
-         revision:'initial-boss', updatedAt:'', tasks:[], requests:[], accepted:[]}},
-  {file:'係員用ひな形.html', label:'係員用ひな形',
-   data:{schema:2, kind:'staff', id:'', name:'係員', initialized:false,
-         revision:'initial-staff-template', updatedAt:'', tasks:[], requests:[], accepted:[]}},
+  {file:'ひな形.html', label:'ひな形',
+   data:{schema:3, kind:'person', id:'', name:'担当者', title:'', unit:'', managerId:'',
+         initialized:false, configured:false, revision:'initial-person-template', updatedAt:'',
+         tasks:[], requests:[], accepted:[], templates:[]}},
 ];
 function html(p){
   const data = p.data;
@@ -41,6 +38,7 @@ function html(p){
     <div id="tag-section"></div>
     <div class="navlabel">道具</div>
     <div class="sideactions">
+      <button id="template-btn" type="button">型から作る</button>
       <button id="import-btn" type="button">まとめて取り込む</button>
       <button id="csv-btn" type="button">CSVを書き出す</button>
       <button id="print-btn" type="button">印刷</button>
@@ -52,8 +50,8 @@ function html(p){
   <main class="main">
     <div class="top">
       <div class="search"><svg class="icn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="search" type="search" placeholder="タスクを検索" autocomplete="off"><kbd>/</kbd></div>
-      <button class="btn" id="connect-btn" type="button">つなぐ</button>
-      <button class="btn primary" id="new-btn" type="button">＋ 新しいタスク<kbd>N</kbd></button>
+      <button class="btn" id="connect-btn" type="button">フォルダを選ぶ</button>
+      <button class="btn" id="request-btn" type="button" style="display:none">直属へ依頼<kbd>R</kbd></button><button class="btn primary" id="new-btn" type="button">＋ 新しいタスク<kbd>N</kbd></button>
     </div>
     <div id="banner"></div>
     <div class="head"><h1 id="view-title"></h1><div class="date" id="today-label"></div><div class="summary" id="summary"></div></div>

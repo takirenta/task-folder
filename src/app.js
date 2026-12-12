@@ -4,22 +4,80 @@ const PRISTINE = "<!doctype html>\n" + document.documentElement.outerHTML + "\n"
 const $ = id => document.getElementById(id);
 const clone = x => JSON.parse(JSON.stringify(x));
 const STATUSES = ["未着手","対応中","返事待ち","完了"];
-const BOSS_FILE = "上司.html";
-const TEMPLATE_FILE = "係員用ひな形.html";
+const TEMPLATE_FILE = "ひな形.html";
 const OWN_FILE = (()=>{ const n=location.pathname.split("/").filter(Boolean).pop()||"";
   try{ return decodeURIComponent(n); }catch(e){ return n; } })();
 function fileStem(name){ return String(name||"").replace(/\.html?$/i,""); }
+/* 開いているHTMLの置き場所。画面に出すだけで、データにもファイルにも保存しない。
+   ブラウザの安全制限で、この場所を自動で許可したり、選択画面をここで開いたりはできない
+   （showDirectoryPickerのstartInに渡せるのは既知フォルダか取得済みハンドルだけ）。 */
+function ownFolderPath(){
+  if(location.protocol!=="file:") return "";
+  let x=location.pathname;
+  try{ x=decodeURIComponent(x); }catch(e){}
+  x=x.slice(0,x.lastIndexOf("/"))||"/";
+  if(location.hostname && location.hostname!=="localhost")
+    return "\\\\"+location.hostname+x.replace(/\//g,"\\");   /* 共有フォルダのUNCパス */
+  if(/^\/[A-Za-z]:\//.test(x)) return x.slice(1).replace(/\//g,"\\"); /* Windows */
+  return x;
+}
+function ownFolderName(){
+  const parts=ownFolderPath().split(/[\\/]/).filter(Boolean);
+  return parts.length?parts[parts.length-1]:"";
+}
+function osKind(){
+  const u=String((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||navigator.userAgent||"");
+  if(/mac/i.test(u)) return "mac";
+  if(/win/i.test(u)) return "windows";
+  return "other";
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }catch(e){}
+  const ta=document.createElement("textarea"); ta.value=text;
+  ta.style.position="fixed"; ta.style.opacity="0"; document.body.append(ta);
+  ta.select(); let ok=false;
+  try{ ok=document.execCommand("copy"); }catch(e){}
+  ta.remove(); return ok;
+}
+function connectGuide(){
+  const box=el("div","connectguide"); box.id="connect-guide";
+  box.append(el("b","",storedDir
+    ? "保存するには、前回のフォルダを許可してください。ブラウザが許可を聞きます。"
+    : "保存するには、このファイルのあるフォルダを選んでください。"));
+  const path=ownFolderPath();
+  if(path){
+    box.append(el("span","connectnote","ブラウザの安全制限で、置き場所を自動では選べません。このファイルはここにあります。"));
+    const row=el("div","connectpath");
+    const code=el("code","",path); code.id="own-folder-path";
+    const c=btn("場所をコピー","btn",async()=>{
+      c.textContent=await copyText(path)?"コピーしました":"コピーできませんでした";
+    }); c.id="copy-folder-path";
+    row.append(code,c); box.append(row);
+    const os=osKind();
+    box.append(el("span","connectnote",
+      os==="mac" ? "「場所をコピー」→「フォルダを選ぶ」→ 選択画面で Command+Shift+G を押して貼ると、その場所へ行けます。"
+      : os==="windows" ? "「場所をコピー」→「フォルダを選ぶ」→ 選択画面のアドレス欄に貼ると、その場所へ行けます。"
+      : "「場所をコピー」して、フォルダ選択画面でその場所へ行ってください。"));
+  }
+  if(window.DataTransferItem && "getAsFileSystemHandle" in DataTransferItem.prototype)
+    box.append(el("span","connectnote","フォルダをこの画面へドラッグ＆ドロップしても選べます（ファイルではなくフォルダです）。"));
+  const go=btn(storedDir?"前回のフォルダを許可する":"フォルダを選ぶ","btn primary",connect);
+  go.id="connect-guide-btn"; box.append(go);
+  return box;
+}
 const ICONS = {
   inbox:'<path d="M3 13.5h4.8l1.7 2.6h4l1.7-2.6H21"/><path d="M5.6 5.5h12.8a1.6 1.6 0 0 1 1.5 1.2l1.4 6.8v3.7a2 2 0 0 1-2 2H4.7a2 2 0 0 1-2-2v-3.7l1.4-6.8a1.6 1.6 0 0 1 1.5-1.2z"/>',
   today:'<rect x="4" y="6" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8 4v4M16 4v4"/><circle cx="12" cy="15.4" r="1.7" fill="currentColor" stroke="none"/>',
   week:'<rect x="4" y="6" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8 4v4M16 4v4"/><g fill="currentColor" stroke="none"><circle cx="8.4" cy="14" r="1.15"/><circle cx="12" cy="14" r="1.15"/><circle cx="15.6" cy="14" r="1.15"/><circle cx="8.4" cy="17.4" r="1.15"/><circle cx="12" cy="17.4" r="1.15"/></g>',
   alert:'<path d="M5.5 21V4"/><path d="M5.5 5h11.5l-2.6 3.5 2.6 3.5H5.5"/>',
   all:'<path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/><g fill="currentColor" stroke="none"><circle cx="5" cy="6.5" r="1.35"/><circle cx="5" cy="12" r="1.35"/><circle cx="5" cy="17.5" r="1.35"/></g>',
+  sent:'<path d="M12 15V4.2M8.2 7.6L12 3.8l3.8 3.8"/><path d="M5 12.5V19a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-6.5"/>',
   done:'<path d="M4.5 12.5l5 5L19.5 6.5"/>',
   empty:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>',
   share:'<path d="M12 15V4.2M8.2 7.6L12 3.8l3.8 3.8"/><path d="M5 12.5V19a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-6.5"/>',
   import:'<path d="M12 4v10.8M8.2 11L12 14.8l3.8-3.8"/><path d="M5 15.5V19a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-3.5"/>',
   print:'<path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 13.5h10V20H7z"/>',
+  template:'<path d="M12 3.5l8 4.2-8 4.2-8-4.2z"/><path d="M4.6 12.2L12 16l7.4-3.8M4.6 16.4L12 20.2l7.4-3.8"/>',
   appearance:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>'
 };
 function svgIcon(name,size){
@@ -55,21 +113,18 @@ function parseData(html,filename){
   const d=JSON.parse(m[1]);
   if(!d || typeof d!=="object" || !Array.isArray(d.tasks) || !Array.isArray(d.requests))
     throw new Error("データの形が違います");
-  /* 旧4ファイル版には kind がない。boss / staff1〜3 から読み取る。 */
-  d.kind = (d.kind==="boss"||d.kind==="staff") ? d.kind
-    : d.id==="boss" ? "boss" : /^staff\d+$/.test(String(d.id||"")) ? "staff" : "";
-  if(!d.kind) throw new Error("データの形が違います");
-  if(d.kind==="boss"){ d.id="boss"; d.initialized=true; }
-  else{
-    d.id=String(d.id||"");
-    d.initialized = d.initialized!==false && !!d.id;
-    /* ひな形のコピーは、初回接続まではファイル名が身元。接続時にそのIDを中へ固定する。 */
-    if(!d.id && filename) d.id="file:"+filename;
-    if(!d.initialized && filename) d.name=fileStem(filename);
-  }
+  if(d.kind!=="person") throw new Error("階層版の人のファイルではありません");
+  d.id=String(d.id||"");
+  d.initialized = d.initialized!==false && !!d.id;
+  if(!d.id && filename) d.id="file:"+filename;
+  if(!d.initialized && filename) d.name=fileStem(filename);
   if(!d.id) throw new Error("データの形が違います");
-  d.name=String(d.name||(d.kind==="boss"?"上司":"係員"));
+  d.name=String(d.name||"担当者");
+  d.title=String(d.title||""); d.unit=String(d.unit||"");
+  d.managerId=String(d.managerId||""); d.configured=!!d.configured;
   d.accepted = Array.isArray(d.accepted) ? d.accepted : [];
+  d.templates = (Array.isArray(d.templates)?d.templates:[])
+    .filter(x=>x&&typeof x.text==="string").map(x=>({id:String(x.id||""),text:x.text}));
   d.tasks.forEach(t=>{ t.tags=cleanTags(t.tags); });
   return d;
 }
@@ -81,23 +136,24 @@ function serialize(template,d){
   return out;
 }
 let data = parseData(PRISTINE,OWN_FILE);
-const ME = data.id, IS_BOSS = data.kind==="boss";
+const ME = data.id;
 let baseRevision = data.revision;
 let peers = {};                 /* id -> {data, file, error}。読めなかった回は前回読めた中身を残す */
-let staffIds = [];              /* 上司が専用フォルダから見つけた係員。人数は固定しない */
+let peerIds = [];               /* 専用フォルダから見つけた他の人 */
 let discoveryProblems = [];
 const peerCache = new Map();    /* ファイル名 -> {sig, result}。大きさと更新時刻が同じなら中身を読み直さない */
-const knownStaffByFile = new Map();
+const knownByFile = new Map();
+let discoveryStats={files:0,read:0,cached:0,people:0};
 let dir = null, storedDir = null, connected = false;
 let dirty=false, saving=false, saveAgain=false, saveTimer=null, conflict=null;
-let lastSavedAt="", lastResult="まだつないでいません", bannerMsg="";
-let view = IS_BOSS ? "alert" : "today", scope="all", selected="", query="", visible=[];
-let tagFilter=[], tagMode="all";
+let lastSavedAt="", lastResult="まだフォルダを選んでいません", bannerMsg="";
+let view="today", scope="me", scopeTouched=false, selected="", query="", visible=[];
+let tagFilter=[], tagMode="all", tagQuery="", tagsExpanded=false;
+let listLimit=200, listLimitContext="", ownSig="";
 let lastImport=null;
+let pinnedFlow=null;   /* 線から選んだ完了段階を、その絞り込みの間だけ一覧にも出す */
 const lingeringDone=new Map();   /* 完了済みだが、今の一覧に10秒だけ残す表示状態 */
-const VIEWS = IS_BOSS
-  ? [["inbox","未確認の依頼","inbox"],["alert","要確認","alert"],["today","今日","today"],["week","今週","week"],["all","すべて","all"],["done","完了","done"]]
-  : [["inbox","受信箱","inbox"],["today","今日","today"],["week","今週","week"],["alert","要確認","alert"],["all","すべて","all"],["done","完了","done"]];
+const VIEWS=[["inbox","受信箱","inbox"],["sent","未確認の依頼","sent"],["today","今日","today"],["week","今週","week"],["alert","要確認","alert"],["all","すべて","all"],["done","完了","done"]];
 
 function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)); }
 function nowIso(){ return new Date().toISOString(); }
@@ -114,62 +170,112 @@ function fmtTime(iso){ if(!iso)return "—"; const d=new Date(iso); if(isNaN(d))
 function dateOfIso(iso){ const d=new Date(iso); return isNaN(d)?todayStr():dateStr(d); }
 function fileOf(id){
   if(id===ME) return OWN_FILE;
-  if(id==="boss") return BOSS_FILE;
   const p=peers[id]; if(p&&p.file) return p.file;
-  if(String(id||"").startsWith("file:")) return String(id).slice(5);
-  return {staff1:"係員1.html",staff2:"係員2.html",staff3:"係員3.html"}[id] || String(id||"");
+  return String(id||"").startsWith("file:") ? String(id).slice(5) : String(id||"");
 }
-function nameOf(id){
-  if(id===ME) return data.name;
-  const p=peers[id];
-  return (p&&p.data&&p.data.name) || (id==="boss"?"上司":fileStem(fileOf(id))) || "—";
-}
+function personData(id){ return id===ME ? data : (peers[id]&&peers[id].data) || null; }
+function nameOf(id){ const d=personData(id); return (d&&d.name) || fileStem(fileOf(id)) || "—"; }
+function labelOf(id){ const d=personData(id); return nameOf(id)+((d&&d.title&&d.title!==d.name)?"（"+d.title+"）":""); }
 function avatar(id){
-  const name=nameOf(id), num=name.match(/^係員(\d+)$/);
-  let h=0; for(const ch of String(id)) h=(h*31+ch.codePointAt(0))>>>0;
-  const a=el("span","avatar "+(id==="boss"?"p-boss":"p-c"+(h%8)),num?num[1]:([...name][0]||"?"));
-  a.title=name; return a;
+  const name=nameOf(id); let h=0;
+  for(const ch of String(id)) h=(h*31+ch.codePointAt(0))>>>0;
+  const a=el("span","avatar p-c"+(h%8),[...name][0]||"?"); a.title=labelOf(id); return a;
 }
-
-/* ---------- 中身の集め方。書くのは自分のファイルだけ ---------- */
-function myTasks(){ return data.tasks.map(t=>({kind:"task",owner:ME,t})); }
-function staffTasks(){
-  const out=[];
-  for(const id of staffIds){ const p=peers[id]; if(p&&p.data) for(const t of p.data.tasks) out.push({kind:"task",owner:id,t}); }
+function allIds(){ return [ME,...peerIds]; }
+function parentMap(){
+  const ids=new Set(allIds()), map=new Map();
+  for(const id of ids){ const d=personData(id), m=d?d.managerId:""; map.set(id,(m&&m!==id&&ids.has(m))?m:""); }
+  const cyclic=new Set();
+  for(const id of ids){
+    const seen=new Map(); let x=id;
+    while(x && !seen.has(x)){ seen.set(x,seen.size); x=map.get(x)||""; }
+    if(x && seen.has(x)){ let y=x; do{ cyclic.add(y); y=map.get(y)||""; }while(y&&y!==x); }
+  }
+  for(const id of cyclic) map.set(id,"");
+  return map;
+}
+function orgProblems(){
+  const ids=new Set(allIds()), out=[], cyclic=new Set();
+  for(const id of ids){
+    const d=personData(id); if(!d) continue;
+    if(d.managerId===id) out.push(nameOf(id)+"：直属の上司が自分になっています");
+    else if(d.managerId&&!ids.has(d.managerId)) out.push(nameOf(id)+"：直属の上司のファイルが見つかりません");
+    const seen=new Set(); let x=id;
+    while(x&&ids.has(x)&&!seen.has(x)){ seen.add(x); x=(personData(x)||{}).managerId||""; }
+    if(x&&seen.has(x)) cyclic.add(x);
+  }
+  if(cyclic.size) out.push("上司の指定が循環している人がいます。その輪は階層から外して表示しています");
   return out;
 }
-function scopedTasks(){
-  const list = IS_BOSS ? staffTasks() : myTasks();
-  return IS_BOSS && scope!=="all" ? list.filter(x=>x.owner===scope) : list;
+function directReports(id,map){ map=map||parentMap(); return allIds().filter(x=>map.get(x)===id); }
+function descendants(id,map){
+  map=map||parentMap(); const out=[], seen=new Set([id]), q=directReports(id,map);
+  while(q.length){ const x=q.shift(); if(seen.has(x)) continue; seen.add(x); out.push(x); q.push(...directReports(x,map)); }
+  return out;
 }
-function pendingRequests(){
-  if(IS_BOSS){
-    return data.requests.filter(r=>{
-      if(scope!=="all" && r.assignee!==scope) return false;
-      const p=peers[r.assignee];
-      return !(p&&p.data&&p.data.accepted.includes(r.id));   /* 受け取り済みは二重に出さない */
-    }).map(r=>({kind:"req",owner:"boss",t:r}));
+/* 集計カードでは一本道を畳む。課長→課長補佐1人→係長4人なら、課長には4係が見える。
+   指示できる相手はあくまで直属だけで、これは見せ方だけの話。 */
+function effectiveChildren(id,map){
+  map=map||parentMap();
+  let children=directReports(id,map);
+  while(children.length===1){
+    const next=directReports(children[0],map);
+    if(!next.length) break;
+    children=next;
   }
-  const p=peers.boss;
-  if(!p||!p.data) return [];
-  return p.data.requests.filter(r=>r.assignee===ME && !data.accepted.includes(r.id))
-                        .map(r=>({kind:"req",owner:"boss",t:r}));
+  return children;
 }
+function canRequest(id){ return directReports(ME).includes(id); }
+
+/* ---------- 中身の集め方。書くのは自分のファイルだけ ---------- */
+function tasksOf(id){ const d=personData(id); return d ? d.tasks.map(t=>({kind:"task",owner:id,t})) : []; }
+function myTasks(){ return tasksOf(ME); }
+function ownersForScope(){
+  const desc=descendants(ME);
+  if(scope==="direct") return directReports(ME);
+  if(scope==="subtree") return desc;
+  if(scope.startsWith("branch:")){ const id=scope.slice(7); return desc.includes(id)?[id,...descendants(id)]:[ME]; }
+  if(scope.startsWith("person:")){ const id=scope.slice(7); return (id===ME||desc.includes(id))?[id]:[ME]; }
+  return [ME];
+}
+function scopedTasks(){ return ownersForScope().flatMap(tasksOf); }
+function pendingIncoming(){
+  const map=parentMap(), mgr=map.get(ME), d=mgr?personData(mgr):null;
+  if(!d) return [];
+  return d.requests.filter(r=>r.assignee===ME && !data.accepted.includes(r.id))
+                   .map(r=>({kind:"req",owner:mgr,t:r}));
+}
+function pendingOutgoing(){
+  return data.requests.filter(r=>canRequest(r.assignee))
+    .filter(r=>{ const d=personData(r.assignee); return !(d&&d.accepted.includes(r.id)); })
+    .map(r=>({kind:"req",owner:ME,t:r}));
+}
+/* 数か月先の仕事は静かに寝かせ、期限が近づいてから拾う */
 function reasons(t){
   if(t.status==="完了") return [];
   const today=todayStr(), out=[];
-  if(t.due && t.due<today) out.push("期限を"+daysBetween(t.due,today)+"日超過");
-  if(t.status==="返事待ち"){
-    const d=daysBetween(dateOfIso(t.statusChangedAt||t.updatedAt||t.createdAt),today);
-    if(d>=5) out.push("返事待ち "+d+"日");
-  }
+  const waiting=t.status==="返事待ち"
+    ? daysBetween(dateOfIso(t.statusChangedAt||t.updatedAt||t.createdAt),today) : 0;
   if(!t.due){
+    if(waiting>=7) out.push("返事待ち "+waiting+"日");
     const d=daysBetween(dateOfIso(t.createdAt),today);
-    if(d>=7) out.push("期限なしで"+d+"日");
+    if(d>=14) out.push("期限なしで"+d+"日");
+    return out;
   }
-  const stale=daysBetween(dateOfIso(t.updatedAt||t.createdAt),today);
-  if(stale>=7) out.push(stale+"日未更新");
-  if(!String(t.nextAction||"").trim()) out.push("次の一手が空欄");
+  const until=daysBetween(today,t.due);
+  if(until<0){
+    out.push("期限を"+(-until)+"日超過");
+    if(waiting>=7) out.push("返事待ち "+waiting+"日");
+    return out;
+  }
+  if(until<=7 && t.status==="未着手")
+    out.push(until===0 ? "今日が期限で未着手" : "期限まで"+until+"日で未着手");
+  if(waiting>=7 && until<30) out.push("返事待ち "+waiting+"日");
+  if(until<=14){
+    const stale=daysBetween(dateOfIso(t.updatedAt||t.createdAt),today);
+    if(stale>=7) out.push("期限が近いのに"+stale+"日未更新");
+    if(!String(t.nextAction||"").trim()) out.push("期限が近いのに次の一手が空欄");
+  }
   return out;
 }
 function inView(t,v){
@@ -197,7 +303,7 @@ function sortItems(list){
 }
 function commit(keepDetail){
   dirty=true;
-  lastResult = connected ? "変更あり。自動保存を待っています" : "変更あり。つなぐと保存されます";
+  lastResult = connected ? "変更あり。自動保存を待っています" : "変更あり。フォルダを選ぶと保存されます";
   render(keepDetail); scheduleSave();
 }
 function scheduleSave(){ clearTimeout(saveTimer); if(connected&&dirty&&!conflict) saveTimer=setTimeout(saveNow,500); }
@@ -215,7 +321,7 @@ function syncLingeringDone(){
 }
 function holdDone(t,previousStatus){
   clearLingeringDone(t.id);
-  if(view==="done"||view==="inbox") return;
+  if(view==="done"||view==="inbox"||view==="sent") return;
   const entry={context:listContext(),previousStatus,leaving:false,timer:null,fadeTimer:null};
   lingeringDone.set(t.id,entry);
   entry.timer=setTimeout(()=>{
@@ -251,6 +357,28 @@ function matchesTagFilter(x){
   if(!tagFilter.length) return true;
   return tagMode==="any" ? tagFilter.some(n=>hasTag(x,n)) : tagFilter.every(n=>hasTag(x,n));
 }
+/* 上部の件数は全件ではなく、今の見る範囲・表示・タグ・検索の中だけ。
+   依頼は、出す人か受ける人が見る範囲にいればその範囲のものとして数える。 */
+function requestInScope(x){
+  const owners=ownersForScope();
+  return owners.includes(x.owner)||owners.includes(x.t.assignee);
+}
+function requestInView(t,v){
+  const today=todayStr();
+  if(v==="all") return true;
+  if(v==="today") return !!t.due && t.due<=today;
+  if(v==="week") return !!t.due && t.due<=addDays(today,6);
+  if(v==="alert") return t.due ? daysBetween(today,t.due)<=7
+    : daysBetween(dateOfIso(t.createdAt),today)>=14;
+  return false;
+}
+function inCurrentCondition(x,cat){
+  if(!matches(x)||!matchesTagFilter(x)) return false;
+  if(tagFilter.length) return cat==="task" ? x.t.status!=="完了" : true;
+  if(view==="inbox") return cat==="inbox";
+  if(view==="sent") return cat==="sent";
+  return cat==="task" ? inView(x.t,view) : requestInView(x.t,view);
+}
 function pruneTagFilter(tags){
   const alive=new Map(tags.map(([n])=>[n.toLowerCase(),n]));
   /* 完了で件数が0になったタグでも、行が残る10秒間は絞り込みを崩さない */
@@ -258,6 +386,9 @@ function pruneTagFilter(tags){
     const t=data.tasks.find(s=>s.id===id);
     for(const n of (t&&t.tags||[])) if(!alive.has(n.toLowerCase())) alive.set(n.toLowerCase(),n);
   }
+  /* 全部終わった案件でも、選んでいる間は線と絞り込みを残す */
+  for(const x of scopedTasks()) for(const n of (x.t.tags||[]))
+    if(tagFilter.some(v=>v.toLowerCase()===n.toLowerCase())&&!alive.has(n.toLowerCase())) alive.set(n.toLowerCase(),n);
   tagFilter=tagFilter.map(n=>alive.get(n.toLowerCase())).filter(Boolean);
   if(!tagFilter.length) tagMode="all";
 }
@@ -350,34 +481,70 @@ function render(keepDetail){
 }
 function renderSide(){
   const box=$("who-box"); box.textContent="";
-  box.append(el("small","",OWN_FILE+"　書くのはこのファイルだけ"));
   const row=el("div","peoplerow");
-  row.append(avatar(ME));
-  const nm=el("b","whoname",data.name); row.append(nm);
-  row.append(btn("名前","namebtn",openName));
+  row.append(avatar(ME),el("b","whoname",labelOf(ME)),btn("設定","namebtn",()=>openProfile(false)));
   box.append(row);
+  if(data.unit) box.append(el("small","",data.unit));
   const sb=$("scope-box"); sb.textContent="";
-  if(!IS_BOSS) return;
   sb.append(el("small","","見る範囲"));
   const sc=document.createElement("select"); sc.id="scope-select"; sc.setAttribute("aria-label","見る範囲");
-  for(const [v,label] of [["all","全員"],...staffIds.map(id=>[id,nameOf(id)])]){
-    const o=el("option","",label); o.value=v; o.selected=v===scope; sc.append(o);
+  const direct=directReports(ME), desc=descendants(ME);
+  const opts=[["me","自分"]];
+  if(direct.length) opts.push(["direct","直属"],["subtree","配下全部（"+desc.length+"人）"]);
+  for(const id of effectiveChildren(ME)) opts.push(["branch:"+id,nameOf(id)+"の配下"]);
+  /* カードや人検索で掘った先は、直属でなくても選択肢に残す */
+  if((scope.startsWith("branch:")||scope.startsWith("person:")) && !opts.some(([v])=>v===scope)){
+    const id=scope.slice(7);
+    if(desc.includes(id)) opts.push([scope,scope.startsWith("branch:")?nameOf(id)+"の配下":"人："+labelOf(id)]);
   }
-  sc.addEventListener("change",()=>{ scope=sc.value; render(); });
+  if(!opts.some(([v])=>v===scope)) scope="me";
+  for(const [v,label] of opts){ const o=el("option","",label); o.value=v; o.selected=v===scope; sc.append(o); }
+  sc.addEventListener("change",()=>{ scope=sc.value; scopeTouched=true; render(); });
   sb.append(sc);
+  if(desc.length){
+    /* 部全体では100人超をプルダウンに並べない。名前・所属・ファイル名で探す */
+    const search=textInput("","person-search","search");
+    search.placeholder="配下の人を探す"; search.setAttribute("list","person-options");
+    search.setAttribute("aria-label","配下の人を探す");
+    const dl=document.createElement("datalist"); dl.id="person-options";
+    const byLabel=new Map();
+    for(const id of desc){
+      const d=personData(id)||{};
+      const label=labelOf(id)+((d.unit)?" ／ "+d.unit:"")+" ／ "+fileStem(fileOf(id));
+      byLabel.set(label,id);
+      const o=document.createElement("option"); o.value=label; dl.append(o);
+    }
+    search.addEventListener("change",()=>{
+      const id=byLabel.get(search.value);
+      if(id){ scope="person:"+id; scopeTouched=true; render(); }
+    });
+    sb.append(search,dl);
+  }
+  const rb=$("request-btn"); if(rb) rb.style.display=direct.length?"":"none";
 }
-function openName(){
+function openProfile(first){
   modal(m=>{
-    m.append(el("h2","","名前を変える"));
-    m.append(el("p","","このファイルの表示名です。"+(IS_BOSS?"係員の画面にも":"上司の画面にも")+"この名前で出ます。"));
-    const i=document.createElement("input"); i.value=data.name; i.maxLength=12; i.id="name-input";
-    m.append(field("表示名",i));
+    m.append(el("h2","",first?"最初に、自分のことを決める":"自分の設定"));
+    m.append(el("p","","持つのは直属の上司だけです。役職名で権限は決めません。最上位の人は「上司なし」にしてください。"));
+    const name=textInput(data.name,"p-name"), title=textInput(data.title,"p-title"), unit=textInput(data.unit,"p-unit");
+    title.placeholder="部長、課長、課長補佐、係長、係員など"; unit.placeholder="任意";
+    const mgr=document.createElement("select"); mgr.id="p-manager";
+    const none=el("option","","上司なし（最上位）"); none.value=""; mgr.append(none);
+    const desc=new Set(descendants(ME));
+    for(const id of peerIds.filter(id=>!desc.has(id))){
+      const o=el("option","",labelOf(id)+((personData(id).unit)?" ／ "+personData(id).unit:""));
+      o.value=id; o.selected=id===data.managerId; mgr.append(o);
+    }
+    m.append(field("表示名",name),field("役職",title),field("所属",unit),field("直属の上司",mgr));
+    if(!connected) m.append(el("div","note","上司は、専用フォルダを選んだあとに選べます。"));
     const a=el("div","actions");
-    a.append(btn("やめる","btn",closeModal),btn("保存する","btn primary",()=>{
-      const v=i.value.trim(); closeModal();
-      if(v&&v!==data.name){ data.name=v; commit(); } else render();
+    a.append(btn(first?"あとで":"やめる","btn",closeModal),btn("保存する","btn primary",()=>{
+      const v=name.value.trim(); if(!v){ name.focus(); return; }
+      data.name=v; data.title=title.value.trim(); data.unit=unit.value.trim();
+      data.managerId=mgr.value; data.configured=true; scope="me"; scopeTouched=false;
+      document.title="Task Folder - "+data.name; closeModal(); commit();
     }));
-    m.append(a); i.focus();
+    m.append(a); name.focus();
   });
 }
 function renderNav(){
@@ -386,7 +553,9 @@ function renderNav(){
     const b=el("button","item"+(!tagFilter.length&&v===view?" on":"")); b.type="button"; b.dataset.view=v;
     const disc=el("span","disc "+(v==="inbox"?"inbox":v)); disc.append(svgIcon(ic,16));
     b.append(disc,document.createTextNode(label));
-    const n = v==="inbox" ? pendingRequests().length : scopedTasks().filter(x=>inView(x.t,v)).length;
+    const n = v==="inbox" ? pendingIncoming().filter(x=>requestInScope(x)&&matches(x)).length
+      : v==="sent" ? pendingOutgoing().filter(x=>requestInScope(x)&&matches(x)).length
+      : scopedTasks().filter(x=>inView(x.t,v)&&matches(x)).length;
     b.append(el("span","n"+((v==="alert"||v==="inbox")&&n?" alert":""),String(n)));
     b.addEventListener("click",()=>{ tagFilter=[]; tagMode="all"; view=v; render(); });
     nav.append(b);
@@ -397,8 +566,23 @@ function renderTags(){
   const tags=allTags(); pruneTagFilter(tags);
   if(!tags.length) return;
   box.append(el("div","navlabel","タグ"));
+  if(tags.length>12){
+    const search=textInput(tagQuery,"tag-search","search");
+    search.placeholder="タグを探す"; search.setAttribute("aria-label","タグを探す");
+    search.addEventListener("input",()=>{
+      tagQuery=search.value;
+      const at=search.selectionStart; renderTags();
+      const next=$("tag-search"); if(next){ next.focus(); next.setSelectionRange(at,at); }
+    });
+    box.append(search);
+  }
+  const q=tagQuery.trim().replace(/^#+/,"").toLowerCase();
+  const matched=q ? tags.filter(([n])=>n.toLowerCase().includes(q)) : tags;
+  /* 部全体ではタグが何十種類にもなる。普段は多い順に12個と選択中だけ出し、道具を埋めない */
+  const shown=(q||tagsExpanded) ? matched
+    : matched.filter(([n],i)=>i<12||tagPicked(n));
   const nav=el("nav"); nav.id="tag-nav";
-  for(const [name,n] of tags){
+  for(const [name,n] of shown){
     const b=el("button","item"+(tagPicked(name)?" on":"")); b.type="button"; b.dataset.tag=name;
     b.setAttribute("aria-pressed",String(tagPicked(name)));
     b.append(el("span","hash "+tagClass(name),"#"),el("span","tagname",name),el("span","n",String(n)));
@@ -406,10 +590,14 @@ function renderTags(){
     nav.append(b);
   }
   box.append(nav);
+  if(!q && tags.length>12)
+    box.append(btn(tagsExpanded?"タグをたたむ":"他"+(tags.length-shown.length)+"種類のタグ","tagmorebtn",
+      ()=>{ tagsExpanded=!tagsExpanded; renderTags(); }));
+  else if(q && !matched.length) box.append(el("div","tagnone","合うタグはありません"));
 }
 function peerProblems(){
   return [...new Set([...discoveryProblems,
-    ...Object.values(peers).filter(p=>p&&p.error).map(p=>p.file+"："+p.error)])];
+    ...Object.values(peers).filter(p=>p&&p.error).map(p=>p.file+"："+p.error),...(connected?orgProblems():[])])];
 }
 function renderHead(){
   const label=tagFilter.length
@@ -418,17 +606,18 @@ function renderHead(){
   const h=$("view-title"); h.textContent=label; h.className=tagFilter.length?"v-all":"v-"+view;
   const d=new Date();
   $("today-label").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土"[d.getDay()]+"）";
-  const rest=scopedTasks().filter(x=>x.t.status!=="完了");
-  const late=rest.filter(x=>x.t.due&&x.t.due<todayStr()).length;
-  $("summary").textContent="残り "+rest.length+" 件 ／ 期限切れ "+late+" 件 ／ 未確認 "+pendingRequests().length+" 件";
+  const rest=scopedTasks().filter(x=>x.t.status!=="完了"&&matches(x)); /* 要確認カード用 */
+  const shownRest=scopedTasks().filter(x=>x.t.status!=="完了"&&inCurrentCondition(x,"task"));
+  const late=shownRest.filter(x=>x.t.due&&x.t.due<todayStr()).length;
+  $("summary").textContent="残り "+shownRest.length+" 件 ／ 期限切れ "+late+" 件 ／ 受信箱 "
+    +pendingIncoming().filter(x=>requestInScope(x)&&inCurrentCondition(x,"inbox")).length+" 件 ／ 未確認の依頼 "
+    +pendingOutgoing().filter(x=>requestInScope(x)&&inCurrentCondition(x,"sent")).length+" 件";
   const bn=$("banner"); bn.textContent="";
   const msgs=[];
   if(bannerMsg) msgs.push(bannerMsg);
-  if(!connected) msgs.push("まだつないでいません。"+(IS_BOSS?"係員のファイルは、つなぐと読めます。":"自分のタスクは見えています。保存と上司の依頼は、つなぐと使えます。"));
-  if(connected&&IS_BOSS&&!staffIds.length)
-    msgs.push("係員ファイルが見つかりません。係員用ひな形を人数分コピーし、名前を変えてこのフォルダに置いてください。");
   msgs.push(...peerProblems());
   for(const s of msgs){ const b=el("div","banner",s); bn.append(b); }
+  if(!connected && OWN_FILE!==TEMPLATE_FILE) bn.append(connectGuide());
   if(lastImport){
     const b=el("div","banner imported");
     b.append(el("span","",lastImport.count+"件を取り込みました。"));
@@ -452,28 +641,36 @@ function renderHead(){
       }
       bar.append(seg);
     }
+    if(tagFilter.length===1 && scopedTasks().some(x=>hasTag(x,tagFilter[0]))){
+      const tb=btn("この並びを型にする","btn",()=>openTemplateEditor(parseTemplateText(templateTextFromTag(tagFilter[0])),"tag"));
+      tb.id="tag-to-template"; bar.append(tb);
+    }
     bar.append(btn("全部解除","btn",()=>{ clearTagFilter(); render(); }));
     f.append(bar);
   }
   const cards=$("cards"); cards.textContent="";
+  if(tagFilter.length===1) renderFlows(cards);
   if(view==="alert"&&!tagFilter.length){
     const today=todayStr();
     const c=el("div","cards");
     const defs=[["期限切れ",rest.filter(x=>x.t.due&&x.t.due<today).length,true],
-                ["今週が期限",rest.filter(x=>inView(x.t,"week")).length,false],
-                ["返事待ち",rest.filter(x=>x.t.status==="返事待ち").length,false],
-                ["7日以上未更新",rest.filter(x=>daysBetween(dateOfIso(x.t.updatedAt||x.t.createdAt),today)>=7).length,false]];
+                ["期限まで7日以内",rest.filter(x=>x.t.due&&daysBetween(today,x.t.due)>=0&&daysBetween(today,x.t.due)<=7).length,false],
+                ["返事待ち7日以上",rest.filter(x=>reasons(x.t).some(r=>r.startsWith("返事待ち"))).length,false],
+                ["要確認",rest.filter(x=>reasons(x.t).length>0).length,false]];
     for(const [l,n,al] of defs){ const k=el("div","card"+(al&&n?" alert":"")); k.append(el("span","",l),el("b","",String(n))); c.append(k); }
     cards.append(c);
-    if(IS_BOSS&&staffIds.length){
+    const root=scope.startsWith("branch:")?scope.slice(7):scope.startsWith("person:")?scope.slice(7):ME;
+    const children=effectiveChildren(root);
+    if(children.length){
       const bd=el("div","breakdown");
-      for(const id of staffIds){
-        const mine=staffTasks().filter(x=>x.owner===id);
+      for(const id of children){
+        const mine=[id,...descendants(id)].flatMap(tasksOf);
         const al=mine.filter(x=>inView(x.t,"alert")).length;
-        const b=el("button","personstat"); b.type="button"; b.dataset.person=id;
+        const b=el("button","personstat"); b.type="button"; b.dataset.person=id; b.dataset.branch=id;
+        b.title=nameOf(id)+"の配下を見る";
         b.append(avatar(id),document.createTextNode(nameOf(id)+" "),el("span","","要確認 "),
                  el("b",al?"":"zero",String(al)),el("span",""," 残り"+mine.filter(x=>x.t.status!=="完了").length));
-        b.addEventListener("click",()=>{ scope = scope===id?"all":id; render(); });
+        b.addEventListener("click",()=>{ scope="branch:"+id; scopeTouched=true; render(); });
         bd.append(b);
       }
       cards.append(bd);
@@ -483,7 +680,7 @@ function renderHead(){
 function currentItems(){
   syncLingeringDone();
   const base = tagFilter.length ? scopedTasks().filter(x=>x.t.status!=="完了")
-    : view==="inbox" ? pendingRequests() : scopedTasks().filter(x=>inView(x.t,view));
+    : view==="inbox" ? pendingIncoming() : view==="sent" ? pendingOutgoing() : scopedTasks().filter(x=>inView(x.t,view));
   const list = base.filter(x=>matches(x)&&matchesTagFilter(x));
   const seen=new Set(list.map(keyOf));
   for(const id of lingeringDone.keys()){
@@ -491,6 +688,10 @@ function currentItems(){
     if(!t||t.status!=="完了"){ clearLingeringDone(id); continue; }
     const x={kind:"task",owner:ME,t};
     if(!seen.has(keyOf(x))) list.push(x);
+  }
+  if(pinnedFlow && pinnedFlow.context===listContext() && !seen.has(pinnedFlow.key)){
+    const x=scopedTasks().find(v=>keyOf(v)===pinnedFlow.key);
+    if(x&&matches(x)&&matchesTagFilter(x)) list.push(x);
   }
   /* 並びは期限と記録順のままなので、完了しても行は跳ねない */
   return sortItems(list);
@@ -504,12 +705,20 @@ function renderList(){
     const e=el("div","empty");
     const disc=el("div","disc"); disc.append(svgIcon("empty",30)); e.append(disc);
     e.append(el("div","", tagFilter.length ? "選んだタグに合うものはありません。"
-      : view==="inbox" ? (IS_BOSS?"未確認の依頼はありません。":"受信箱は空です。")
+      : view==="inbox" ? "受信箱は空です。" : view==="sent" ? "未確認の依頼はありません。"
       : view==="alert" ? "要確認はありません。" : "ここには何もありません。"));
     if(tagFilter.length) e.append(btn("絞り込みを解除","btn",()=>{clearTagFilter();render();}));
     box.append(e); return;
   }
-  for(const x of visible) box.append(rowNode(x));
+  /* 部全体の配下全部は数千件になる。件数は正しく出し、行はまず200件だけ描く */
+  const ctx=listContext();
+  if(ctx!==listLimitContext){ listLimitContext=ctx; listLimit=200; }
+  for(const x of visible.slice(0,listLimit)) box.append(rowNode(x));
+  if(visible.length>listLimit){
+    const more=btn("さらに"+Math.min(200,visible.length-listLimit)+"件（全"+visible.length+"件）","btn morerows",
+      ()=>{ listLimit+=200; renderList(); });
+    box.append(more);
+  }
 }
 function rowNode(x){
   const t=x.t, lingering=x.kind==="task" ? lingeringDone.get(t.id) : null;
@@ -517,27 +726,26 @@ function rowNode(x){
     +(lingering?" lingering-done":"")+(lingering&&lingering.leaving?" leaving":""));
   row.dataset.key=keyOf(x); row.dataset.id=t.id;
   row.addEventListener("click",()=>{ selected=keyOf(x); render(); });
-  if(x.kind==="task" && !IS_BOSS){
+  if(x.kind==="task" && x.owner===ME){
     const c=el("button","check"+(t.status==="完了"?" done":""),t.status==="完了"?"✓":""); c.type="button";
     c.title=t.status==="完了"?"未完了に戻す":"完了にする";
     c.addEventListener("click",e=>{ e.stopPropagation(); selected=keyOf(x); toggleDone(t); });
     row.append(c);
-  } else if(x.kind==="req") row.append(avatar(IS_BOSS?t.assignee:"boss"));
-  else if(IS_BOSS) row.append(avatar(x.owner));
+  } else if(x.kind==="req") row.append(avatar(x.owner===ME?t.assignee:x.owner));
+  else row.append(avatar(x.owner));
   const main=el("div","rowmain");
   main.append(el("div","ttl",t.title));
   const sub=el("div","sub");
   if(x.kind==="req"){
     sub.append(el("span","reason","未確認　"),
-      document.createTextNode(IS_BOSS ? "担当 "+nameOf(t.assignee)+"　"+fmtTime(t.createdAt)+" に記録"
-                                      : nameOf("boss")+"から　"+fmtTime(t.createdAt)));
+      document.createTextNode(x.owner===ME ? "担当 "+nameOf(t.assignee)+"　"+fmtTime(t.createdAt)+" に記録" : nameOf(x.owner)+"から　"+fmtTime(t.createdAt)));
   } else {
     const rs=reasons(t);
     if(rs.length && view!=="done") sub.append(el("span","reason",rs.join(" ／ ")+"　"));
     const bits=[];
     if(t.nextAction) bits.push("次："+t.nextAction);
     bits.push(t.status);
-    if(IS_BOSS) bits.push("担当 "+nameOf(x.owner));
+    if(x.owner!==ME) bits.push("担当 "+labelOf(x.owner));
     sub.append(document.createTextNode(bits.join("　")));
   }
   main.append(sub); row.append(main);
@@ -563,13 +771,33 @@ function toggleDone(t){
 }
 function field(label,node){ const f=el("div","field"); f.append(el("label","",label),node); return f; }
 function textInput(value,id,type){ const i=document.createElement("input"); if(type)i.type=type; i.value=value||""; if(id)i.id=id; return i; }
+/* 日付は 20261218 のようにYYYYMMDDの8桁で打つ。内部形式は今までどおり YYYY-MM-DD。 */
+function dateInput(value,id){
+  const i=textInput(String(value||"").replace(/-/g,""),id);
+  i.inputMode="numeric"; i.placeholder="20261218"; i.autocomplete="off"; i.maxLength=10;
+  i.addEventListener("input",()=>i.setCustomValidity(""));
+  return i;
+}
+function parseYmd(v){
+  const m=String(v||"").trim().match(/^(\d{4})[-\/]?(\d{2})[-\/]?(\d{2})$/);
+  if(!m) return "";
+  const y=+m[1],mo=+m[2],d=+m[3],x=new Date(y,mo-1,d);
+  return x.getFullYear()===y&&x.getMonth()===mo-1&&x.getDate()===d ? m[1]+"-"+m[2]+"-"+m[3] : "";
+}
+function readDateInput(i){
+  const v=i.value.trim(); if(!v) return "";
+  const out=parseYmd(v);
+  if(!out){ i.setCustomValidity("日付は20261218のように、実在する日を8桁で入れてください。");
+    i.reportValidity(); i.focus(); return null; }
+  return out;
+}
 function renderDetail(){
   const box=$("detail"); box.textContent="";
   const x=visible.find(v=>keyOf(v)===selected);
   if(!x){ const n=el("div","none"); const d=el("div","disc"); d.append(svgIcon("empty",26));
     n.append(d,el("div","","左の一覧から選んでください。")); box.append(n); return; }
-  if(x.kind==="req") return IS_BOSS ? detailRequestBoss(box,x) : detailRequestStaff(box,x);
-  return IS_BOSS ? detailTaskReadOnly(box,x) : detailTaskMine(box,x);
+  if(x.kind==="req") return x.owner===ME ? detailRequestBoss(box,x) : detailRequestStaff(box,x);
+  return x.owner===ME ? detailTaskMine(box,x) : detailTaskReadOnly(box,x);
 }
 function detailTaskMine(box,x){
   const t=x.t;
@@ -583,8 +811,8 @@ function detailTaskMine(box,x){
   const rs=reasons(t);
   if(rs.length) box.append(el("div","reasons","要確認："+rs.join(" ／ ")));
   const g=el("div","grid2");
-  const due=textInput(t.due,"d-due","date");
-  due.addEventListener("change",()=>{ t.due=due.value; t.updatedAt=nowIso(); commit(true); });
+  const due=dateInput(t.due,"d-due");
+  due.addEventListener("change",()=>{ const v=readDateInput(due); if(v===null) return; t.due=v; t.updatedAt=nowIso(); commit(true); });
   const st=document.createElement("select"); st.id="d-status";
   for(const s of STATUSES){ const o=el("option","",s); o.value=s; o.selected=s===t.status; st.append(o); }
   st.addEventListener("change",()=>setTaskStatus(t,st.value));
@@ -622,16 +850,17 @@ function detailTaskReadOnly(box,x){
 }
 function detailRequestStaff(box,x){
   const r=x.t;
-  box.append(el("div","crumb",nameOf("boss")+"からの依頼 ・ 未確認"), el("h2","",r.title));
+  box.append(el("div","crumb",nameOf(x.owner)+"からの依頼 ・ 未確認"), el("h2","",r.title));
   if(r.due) box.append(el("div","note","希望期限 "+r.due));
-  const due=textInput(r.due,"a-due","date");
+  const due=dateInput(r.due,"a-due");
   const next=textInput("","a-next"); next.placeholder="最初にやること";
   const te=tagEditor(cleanTags([r.tag]));
   box.append(field("期限（自分で決める）",due), field("次の一手",next), field("タグ",te.node));
   const a=el("div","actions");
   a.append(btn("受け取る","btn primary",()=>{
+    const dv=readDateInput(due); if(dv===null) return;
     const now=nowIso();
-    data.tasks.push({id:uid(),title:r.title,due:due.value,status:"未着手",
+    data.tasks.push({id:uid(),title:r.title,due:dv,status:"未着手",
       nextAction:next.value.trim(),tags:te.getTags(),requestId:r.id,
       createdAt:now,updatedAt:now,statusChangedAt:now});
     data.accepted.push(r.id);
@@ -656,11 +885,11 @@ function detailRequestBoss(box,x){
 function renderFoot(){
   const f=$("save-foot"); f.textContent="";
   const s=el("div","saved "+(conflict?"err":dirty?"dirty":connected?"ok":""));
-  s.append(el("i"),document.createTextNode(conflict?"別の画面で更新されています":dirty?"未保存の変更あり":connected?"保存済み":"未接続"));
-  f.append(s, el("div","",OWN_FILE));
+  s.append(el("i"),document.createTextNode(conflict?"別の画面で更新されています":dirty?"未保存の変更あり":connected?"保存済み":storedDir?"フォルダ未許可":"フォルダ未選択"));
+  f.append(s);
   if(lastSavedAt) f.append(el("div","","最終保存 "+fmtTime(lastSavedAt)));
   f.append(el("div","",lastResult));
-  $("connect-btn").textContent = connected ? "接続済み・読み直す" : "つなぐ";
+  $("connect-btn").textContent = connected ? "読み直す" : storedDir ? "前回のフォルダを許可する" : "フォルダを選ぶ";
 }
 
 /* ---------- ダイアログ ---------- */
@@ -674,24 +903,26 @@ function modal(build){
 }
 function closeModal(){ const o=$("overlay"); if(o) o.remove(); }
 function openNew(){
-  if(IS_BOSS) return openNewRequest();
   modal(m=>{
     m.append(el("h2","","新しいタスク"));
     const title=textInput("","n-title"); title.placeholder="件名";
-    const due=textInput("","n-due","date");
+    const due=dateInput("","n-due");
     const next=textInput("","n-next"); next.placeholder="最初にやること";
     const te=tagEditor(tagFilter.slice());
     m.append(field("件名",title));
     const g=el("div","grid2"); g.append(field("期限",due),field("次の一手",next)); m.append(g);
     m.append(field("タグ",te.node));
     m.append(el("div","note","整理はタグだけで十分です。あとからタグで絞れます。"));
+    const fromTemplate=btn("決まった並びなら、型から作る","tagmorebtn",()=>openTemplateCreate());
+    fromTemplate.id="new-from-template"; m.append(fromTemplate);
     const a=el("div","actions");
     const add=()=>{
       const v=title.value.trim(); if(!v){ title.focus(); return; }
+      const dv=readDateInput(due); if(dv===null) return;
       const now=nowIso();
-      data.tasks.push({id:uid(),title:v,due:due.value,status:"未着手",nextAction:next.value.trim(),
+      data.tasks.push({id:uid(),title:v,due:dv,status:"未着手",nextAction:next.value.trim(),
         tags:te.getTags(),createdAt:now,updatedAt:now,statusChangedAt:now});
-      closeModal(); if(view==="inbox"||view==="done") view="all"; commit();
+      closeModal(); scope="me"; scopeTouched=true; if(view==="inbox"||view==="sent"||view==="done") view="all"; commit();
     };
     a.append(btn("やめる","btn",closeModal),btn("追加する","btn primary",add)); m.append(a);
     title.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229) add(); });
@@ -701,18 +932,18 @@ function openNew(){
 function openNewRequest(){
   modal(m=>{
     m.append(el("h2","","依頼を記録する"));
-    if(!staffIds.length){
+    const direct=directReports(ME);
+    if(!direct.length){
       m.append(el("p","",connected
-        ? "係員ファイルが見つかりません。係員用ひな形を人数分コピーし、名前を変えて専用フォルダに置いてから読み直してください。"
-        : "先に専用フォルダへつないでください。係員ファイルは自動で見つけます。"));
+        ? "直属の部下がいません。依頼できるのは直属だけです。"
+        : "先に専用フォルダを選んでください。"));
       const a=el("div","actions"); a.append(btn("閉じる","btn primary",closeModal)); m.append(a); return;
     }
-    m.append(el("p","","残すのは件名・担当・希望期限・タグだけです。詳しい話はメールや口頭で。"));
+    m.append(el("p","","依頼できるのは直属の部下だけです。残すのは件名・担当・希望期限・タグだけです。"));
     const who=document.createElement("select"); who.id="n-assignee";
-    for(const id of staffIds){ const o=el("option","",nameOf(id)); o.value=id; who.append(o); }
-    if(scope!=="all") who.value=scope;
+    for(const id of direct){ const o=el("option","",labelOf(id)); o.value=id; who.append(o); }
     const title=textInput("","n-title"); title.placeholder="件名";
-    const due=textInput("","n-due","date");
+    const due=dateInput("","n-due");
     const tag=textInput(tagFilter[0]||"","n-tag"); tag.placeholder="タグ1個（任意）";
     tag.setAttribute("list","known-tags");
     const dl=document.createElement("datalist"); dl.id="known-tags";
@@ -722,14 +953,555 @@ function openNewRequest(){
     const a=el("div","actions");
     const add=()=>{
       const v=title.value.trim(); if(!v){ title.focus(); return; }
-      data.requests.push({id:uid(),title:v,assignee:who.value,due:due.value,
+      if(!canRequest(who.value)){ alert("依頼できるのは直属の部下だけです。"); return; }
+      const dv=readDateInput(due); if(dv===null) return;
+      data.requests.push({id:uid(),title:v,assignee:who.value,due:dv,
         tag:cleanTags([tag.value])[0]||"",createdAt:nowIso()});
-      closeModal(); tagFilter=[]; tagMode="all"; view="inbox"; commit();
+      closeModal(); tagFilter=[]; tagMode="all"; view="sent"; commit();
     };
     a.append(btn("やめる","btn",closeModal),btn("依頼する","btn primary",add)); m.append(a);
     title.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229) add(); });
     title.focus();
   });
+}
+
+
+/* ---------- 型。最初に一式を押すだけ。あとは普通のタスク ---------- */
+const BUILTIN_TEMPLATES=[
+`名前: 入札契約
+基準: 入札日、履行期限
+入札日-35 仕様書 | 仕様書を作る | 前年度の仕様書を開く
+入札日-28 事前伺い | 事前伺いを起案する | 決裁区分と添付書類を確認する
+入札日-21 予定価格 | 予定価格を積算する | 見積りと積算根拠をそろえる
+入札日-14 広告 | 入札広告を出す | 広告文と入札説明書を確認する
+入札日 入札 | 入札する | 入札書の受付と開札の段取りをする
+入札日+3 落札決定 | 落札者を決定する | 開札結果を整理して決定伺いを作る
+入札日+10 契約 | 契約書を作る | 契約条項と仕様書を照らし合わせる
+履行期限-14 進み具合 | 業務の進み具合を確認する | 相手方に進み具合を聞く
+履行期限 完了報告 | 完了報告を受ける | 完了届と成果品を受け取る
+履行期限+5 検査 | 検査する | 仕様書と成果品を照らし合わせる
+履行期限+12 支払い | 支払いを起案する | 請求書と検査調書をそろえる`,
+`名前: 随意契約
+基準: 契約日、履行期限
+契約日-21 仕様書 | 仕様書を作る | 前年度の仕様書を開く
+契約日-14 見積り | 見積りを取る | 相手方へ仕様書を送る
+契約日-7 事前伺い | 事前伺いを起案する | 随意契約の理由と根拠を確認する
+契約日 契約 | 契約書を作る | 契約条項と仕様書を照らし合わせる
+履行期限-14 進み具合 | 業務の進み具合を確認する | 相手方に進み具合を聞く
+履行期限 完了報告 | 完了報告を受ける | 完了届と成果品を受け取る
+履行期限+5 検査 | 検査する | 仕様書と成果品を照らし合わせる
+履行期限+12 支払い | 支払いを起案する | 請求書と検査調書をそろえる`,
+`名前: 照会回答
+基準: 提出期限
+提出期限-14 受付 | 照会内容を確認する | 様式と提出先を開く
+提出期限-10 材料集め | 材料を集める | 関係する係へ材料を頼む
+提出期限-5 回答案 | 回答案を作る | 昨年度の回答と並べる
+提出期限-2 最終確認 | 最終確認をする | 数字と宛先をもう一度見る
+提出期限 提出 | 提出する | 送った文書番号を控える`,
+`名前: 会議
+基準: 会議日
+会議日-21 日程 | 日程と会場を決める | 会場の空きを確認する
+会議日-14 開催案内 | 開催案内を送る | 出席者名簿を確認する
+会議日-7 資料集め | 資料を集める | 未提出の所へ声をかける
+会議日-2 資料確定 | 資料を確定する | 部数と次第を確認する
+会議日 会議 | 会議を開く | 会場と資料を準備する
+会議日+3 議事録 | 議事録を作る | 決まったことだけ先に書く
+会議日+7 結果共有 | 結果を共有する | 記録を関係先へ送る`];
+function parseTemplateText(text){
+  let name="自分の型"; const anchors=[], steps=[];
+  for(const raw of String(text||"").split(/\r?\n/)){
+    const line=raw.trim(); if(!line) continue;
+    let m=line.match(/^名前\s*[:：]\s*(.+)$/);
+    if(m){ name=m[1].trim()||name; continue; }
+    m=line.match(/^基準\s*[:：]\s*(.+)$/);
+    if(m){ for(const a of m[1].split(/[、,]/).map(x=>x.trim()).filter(Boolean))
+      if(!anchors.includes(a)) anchors.push(a); continue; }
+    /* 線に出る名前は省略可（「入札日-35 | 仕様書を作る」）。名前ありの旧形式も読む */
+    m=line.match(/^(\S+?)([+-]\d+)?(?:\s+([^|]+?))?\s*\|\s*([^|]+?)(?:\s*\|\s*(.*))?$/);
+    if(!m) throw new Error("読めない行があります：「"+line+"」");
+    /* 「日付なし | …」は期限を持たない段階。日付は型の必須ではない */
+    const anchor=m[1].trim()==="日付なし" ? "" : m[1].trim();
+    if(anchor&&!anchors.includes(anchor)) anchors.push(anchor);
+    steps.push({anchor,offset:anchor&&m[2]?Number(m[2]):0,label:String(m[3]||"").trim(),title:m[4].trim(),
+      nextAction:String(m[5]||"").trim()});
+  }
+  if(!steps.length) throw new Error("段階が1つもありません。");
+  return {name,anchors,steps,text:String(text||"").trim()};
+}
+function templateList(){
+  const out=BUILTIN_TEMPLATES.map((text,i)=>({key:"builtin:"+i,ownId:"",...parseTemplateText(text)}));
+  for(const x of data.templates){
+    try{ out.push({key:"own:"+x.id,ownId:x.id,...parseTemplateText(x.text)}); }catch(e){}
+  }
+  return out;
+}
+function previousWeekday(s){
+  const d=new Date(s+"T12:00:00");
+  while(d.getDay()===0||d.getDay()===6) d.setDate(d.getDate()-1);
+  return dateStr(d);
+}
+function templateDue(step,anchors){
+  const base=step.anchor?anchors[step.anchor]:"";
+  return base ? previousWeekday(addDays(base,step.offset)) : "";
+}
+function fmtFullDate(s){
+  if(!s) return "期限なし";
+  const d=new Date(s+"T12:00:00");
+  return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+"（"+"日月火水木金土"[d.getDay()]+"）";
+}
+function openTemplateCreate(initialKey){
+  const templates=templateList();
+  let current=templates.find(x=>x.key===initialKey)||templates[0];
+  let caseName="", tagName="", tagTouched=false;
+  const anchorValues={};
+  modal(m=>{
+    m.classList.add("template-modal");
+    m.append(el("h2","","型から作る"));
+    m.append(el("p","","決まった並びを最初に一式出すだけです。作ったあとは普通のタスクなので、削除も日付変更も、順番を飛ばした完了も自由です。"));
+    const pick=el("div","template-pick");
+    const sel=document.createElement("select"); sel.id="template-select"; sel.setAttribute("aria-label","型");
+    for(const x of templates){
+      const o=el("option","",x.name+(x.ownId?"（自分の型）":""));
+      o.value=x.key; o.selected=x.key===current.key; sel.append(o);
+    }
+    const edit=btn("型を編集","btn",()=>openTemplateEditor()); /* 既定はブランク */
+    edit.id="template-edit";
+    pick.append(sel,edit); m.append(pick);
+    const body=el("div"); m.append(body);
+    function paint(){
+      body.textContent="";
+      const checked=new Set(current.steps.map((x,i)=>i));
+      const caseInput=textInput(caseName,"template-case");
+      caseInput.placeholder=current.name==="会議"?"例：定例連絡会議":"例：庁舎案内表示改修業務委託";
+      const tagInput=textInput(tagName,"template-tag"); tagInput.placeholder="案件タグ";
+      const g=el("div","grid2");
+      g.append(field("案件名",caseInput),field("タグ",tagInput)); body.append(g);
+      const preview=el("div","template-preview"); preview.id="template-preview"; body.append(preview);
+      const anchorInputs={};
+      if(current.anchors.length){
+        body.append(el("div","tpl-datenote","日付は任意です。入れた基準日だけ期限を逆算・順算し、空のままなら期限なしで出ます。"));
+        const ag=el("div","grid2");
+        for(const a of current.anchors){
+          const i=dateInput("", "template-anchor-"+a);
+          i.value=anchorValues[a]||""; i.dataset.anchor=a; anchorInputs[a]=i;
+          ag.append(field(a+"（任意・YYYYMMDD）",i));
+        }
+        body.append(ag);
+      }
+      const actions=el("div","actions");
+      const create=btn("作る","btn primary",()=>{
+        caseName=caseInput.value.trim();
+        if(!caseName){ caseInput.focus(); return; }
+        tagName=cleanTags([tagInput.value||caseName])[0]||caseName;
+        const anchors={};
+        for(const a of current.anchors){
+          const v=readDateInput(anchorInputs[a]);
+          if(v===null) return; /* 空は期限なし。入れた日付が実在しないときだけ止める */
+          anchors[a]=v;
+        }
+        const chosen=current.steps.map((step,i)=>({step,i})).filter(x=>checked.has(x.i));
+        if(!chosen.length) return;
+        const flowId=uid(), now=nowIso(), made=[];
+        for(const {step,i} of chosen){
+          const t={id:uid(),
+            title:step.title.includes("{案件}") ? step.title.replaceAll("{案件}",caseName)
+              : caseName+"："+step.title,
+            due:templateDue(step,anchors),status:"未着手",nextAction:step.nextAction,
+            tags:[tagName],createdAt:now,updatedAt:now,statusChangedAt:now,
+            flow:{id:flowId,case:caseName,template:current.name,order:i,label:step.label||step.title}};
+          data.tasks.push(t); made.push(t);
+        }
+        closeModal(); scope="me"; scopeTouched=true; view="all";
+        tagFilter=[tagName]; tagMode="all"; pinnedFlow=null;
+        selected="task:"+ME+":"+made[0].id; commit();
+      });
+      create.id="template-create";
+      actions.append(btn("やめる","btn",closeModal),create); body.append(actions);
+      function update(){
+        caseName=caseInput.value.trim();
+        if(!tagTouched){ tagName=caseName; tagInput.value=caseName; }
+        else tagName=tagInput.value.trim();
+        const anchors={};
+        for(const a of current.anchors){
+          anchorValues[a]=anchorInputs[a].value;
+          anchors[a]=parseYmd(anchorInputs[a].value);
+        }
+        preview.textContent="";
+        const head=el("div","template-preview-head");
+        head.append(el("b","","出るタスク"),el("span","","日付を入れた所だけ、土日は前の平日へずらします"));
+        preview.append(head);
+        for(const a of current.anchors)
+          if(anchorInputs[a].value.trim()&&!anchors[a])
+            preview.append(el("div","tpl-errors",a+"は実在する日を8桁で入れてください。空なら期限なしです。"));
+        {
+          current.steps.forEach((step,i)=>{
+            const row=el("label","template-step");
+            const c=document.createElement("input"); c.type="checkbox"; c.checked=checked.has(i);
+            c.dataset.step=String(i); c.dataset.label=step.label||step.title;
+            c.addEventListener("change",()=>{ c.checked?checked.add(i):checked.delete(i); updateCount(); });
+            const main=el("span","template-step-main");
+            main.append(el("b","",step.label||step.title),
+              el("span","",(step.label?step.title:"")+(step.nextAction?(step.label?"　":"")+"次："+step.nextAction:"")));
+            row.append(c,main,el("span","template-step-date",fmtFullDate(templateDue(step,anchors))));
+            preview.append(row);
+          });
+        }
+        updateCount();
+      }
+      function updateCount(){
+        create.textContent=checked.size+"件を作る"; create.disabled=!checked.size;
+      }
+      caseInput.addEventListener("input",update);
+      tagInput.addEventListener("input",()=>{ tagTouched=true; update(); });
+      Object.values(anchorInputs).forEach(i=>i.addEventListener("input",update));
+      update(); caseInput.focus();
+    }
+    sel.addEventListener("change",()=>{
+      current=templates.find(x=>x.key===sel.value)||templates[0]; paint();
+    });
+    paint();
+  });
+}
+function templateTextOf(name,anchors,steps){
+  const lines=["名前: "+name];
+  if(anchors.length) lines.push("基準: "+anchors.join("、"));
+  for(const s of steps)
+    lines.push((s.anchor||"日付なし")+(s.anchor&&s.offset>0?"+"+s.offset:s.anchor&&s.offset<0?s.offset:"")
+      +(s.label?" "+s.label:"")+" | "+s.title+(s.nextAction?" | "+s.nextAction:""));
+  return lines.join("\n");
+}
+/* 型の編集は表で。文字形式は係の人と渡し合うときだけ、奥に置く。 */
+function openTemplateEditor(source,origin){
+  /* 既定はブランク。既存の型は、画面の中で明示的に選んで読み込んだときだけ入る */
+  if(!source){ source={name:"",anchors:[],steps:[],ownId:"",key:""}; origin="blank"; }
+  origin=origin||(source.ownId?"own":"builtin");
+  let seq=0;
+  const anchors=source.anchors.map(name=>({id:"a"+(++seq),name}));
+  const idOf=name=>name ? (anchors.find(a=>a.name===name)||{}).id||"" : "";
+  const draft={name:source.name,anchors,
+    steps:source.steps.map(s=>({anchorId:idOf(s.anchor),
+      dir:s.offset<0?"before":s.offset>0?"after":"same",
+      days:s.offset?String(Math.abs(s.offset)):"",
+      label:s.label,title:s.title,nextAction:s.nextAction||""}))};
+  modal(m=>{
+    m.classList.add("template-modal","template-editor");
+    m.append(el("h2","","型を編集"));
+    const loadRow=el("div","template-pick");
+    const loadSel=document.createElement("select"); loadSel.id="template-load-select";
+    loadSel.setAttribute("aria-label","読み込む型");
+    const ph=el("option","","既存の型を選ぶ"); ph.value=""; loadSel.append(ph);
+    for(const x of templateList()){
+      const o=el("option","",x.name+(x.ownId?"（自分の型）":"")); o.value=x.key; loadSel.append(o);
+    }
+    const loadBtn=btn("読み込む","btn",()=>{
+      const x=templateList().find(t=>t.key===loadSel.value);
+      if(x) openTemplateEditor(x); else loadSel.focus();
+    }); loadBtn.id="template-load";
+    const blankBtn=btn("ブランク","btn",()=>openTemplateEditor()); blankBtn.id="template-blank";
+    loadRow.append(loadSel,loadBtn,blankBtn); m.append(loadRow);
+    m.append(el("p","",origin==="blank" ? "空の型です。まずは踏む段階を並べてください。日付は任意で、あとから下で足せます。既存の型を直すときは、上で選んで読み込んでください。"
+      : origin==="own" ? "自分の型です。保存すると上書きします。"
+      : origin==="tag" ? "案件の並びから作った型です。直して、自分の型として保存できます。"
+      : "最初から入っている型です。直して保存すると、自分の型として別に保存されます。元の型はそのまま残ります。"));
+    const nameInput=textInput(draft.name,"template-name");
+    nameInput.addEventListener("input",()=>{ draft.name=nameInput.value; nameInput.classList.remove("invalid"); });
+    const anchorsBox=el("div","tpl-anchors"); anchorsBox.id="template-anchors";
+    m.append(field("型の名前",nameInput));
+    const head=el("div","tpl-row tpl-head");
+    for(const h of ["やること","次の一手","線に出る名前（空でよい）","期限（任意）",""]) head.append(el("span","",h));
+    m.append(head);
+    const rowsBox=el("div","tpl-rows"); rowsBox.id="template-rows"; m.append(rowsBox);
+    const add=btn("＋ 段階を足す","btn tpl-add",()=>{
+      draft.steps.push({anchorId:"",dir:"same",days:"",label:"",title:"",nextAction:""});
+      renderRows(); renderAnchors();
+      const r=rowRefs[rowRefs.length-1]; r.row.scrollIntoView({block:"nearest"}); r.title.focus();
+    });
+    add.id="template-add-step"; m.append(add);
+    const dateBox=el("div","tpl-datebox");
+    dateBox.append(el("b","","日付（任意）"),
+      el("div","tpl-datenote","段階ごとに期限を逆算・順算したいときだけ、入札日のような基準日を足して、上の「期限（任意）」で選んでください。なければ期限なしの型になります。"),
+      anchorsBox);
+    m.append(dateBox);
+    const errBox=el("div","tpl-errors"); errBox.id="template-errors"; errBox.setAttribute("role","alert");
+    m.append(errBox);
+    let rowRefs=[], anchorRefs=new Map();
+
+    function renderAnchors(){
+      anchorsBox.textContent=""; anchorRefs=new Map();
+      for(const a of draft.anchors){
+        const box=el("span","tpl-anchorbox");
+        const i=textInput(a.name); i.className="tpl-anchor-name";
+        i.setAttribute("aria-label","基準日の名前"); i.placeholder="例：入札日";
+        i.addEventListener("input",()=>{
+          a.name=i.value; i.classList.remove("invalid");
+          for(const r of rowRefs) for(const o of r.anchorSel.options)
+            if(o.value===a.id) o.textContent=a.name.trim()||"（名前なし）";
+        });
+        const used=draft.steps.some(s=>s.anchorId===a.id);
+        const x=btn("✕","tpl-icon",()=>{
+          draft.anchors=draft.anchors.filter(s=>s.id!==a.id); renderAnchors(); renderRows();
+        });
+        x.disabled=used;
+        x.title=used?"段階で使っている基準日は消せません":"基準日を消す";
+        x.setAttribute("aria-label",x.title);
+        box.append(i,x); anchorsBox.append(box); anchorRefs.set(a.id,i);
+      }
+      const plus=btn("＋ 基準日","btn tpl-small",()=>{
+        const a={id:"a"+(++seq),name:""}; draft.anchors.push(a);
+        renderAnchors(); renderRows(); anchorRefs.get(a.id).focus();
+      });
+      plus.id="template-add-anchor"; anchorsBox.append(plus);
+    }
+    function renderRows(){
+      rowsBox.textContent=""; rowRefs=[];
+      draft.steps.forEach((s,i)=>{
+        const row=el("div","tpl-row"); row.dataset.index=String(i);
+        const when=el("div","tpl-when");
+        const anchorSel=document.createElement("select"); anchorSel.className="tpl-anchor";
+        anchorSel.setAttribute("aria-label",(i+1)+"行目の期限");
+        const none=el("option","","期限なし"); none.value=""; none.selected=!s.anchorId;
+        anchorSel.append(none);
+        for(const a of draft.anchors){
+          const o=el("option","",a.name.trim()||"（名前なし）");
+          o.value=a.id; o.selected=a.id===s.anchorId; anchorSel.append(o);
+        }
+        anchorSel.addEventListener("change",()=>{ s.anchorId=anchorSel.value; renderRows(); renderAnchors();
+          const r=rowRefs[i]; if(r) (s.anchorId?r.dir:r.anchorSel).focus(); });
+        const days=textInput(s.days); days.className="tpl-days"; days.inputMode="numeric";
+        days.setAttribute("aria-label",(i+1)+"行目の日数"); days.disabled=!s.anchorId||s.dir==="same";
+        days.addEventListener("input",()=>{ s.days=days.value; days.classList.remove("invalid"); row.classList.remove("invalid"); });
+        const dir=document.createElement("select"); dir.className="tpl-dir";
+        dir.setAttribute("aria-label",(i+1)+"行目の前後"); dir.disabled=!s.anchorId;
+        for(const [v,t] of [["before","日前"],["same","当日"],["after","日後"]]){
+          const o=el("option","",t); o.value=v; o.selected=v===s.dir; dir.append(o);
+        }
+        dir.addEventListener("change",()=>{
+          s.dir=dir.value;
+          if(s.dir==="same"){ s.days=""; days.value=""; days.disabled=true; days.classList.remove("invalid"); }
+          else { days.disabled=false; days.focus(); days.select(); }
+        });
+        when.append(anchorSel,days,dir);
+        const mk=(cls,key,ph,name)=>{
+          const n=textInput(s[key]); n.className=cls; n.placeholder=ph;
+          n.setAttribute("aria-label",(i+1)+"行目の"+(name||ph));
+          n.addEventListener("input",()=>{ s[key]=n.value; n.classList.remove("invalid"); row.classList.remove("invalid"); });
+          return n;
+        };
+        const title=mk("tpl-title","title","例：仕様書を作る","やること");
+        const label=mk("tpl-label","label","例：仕様書","線に出る名前（空でよい）");
+        const next=mk("tpl-next","nextAction","例：前年度の仕様書を開く","次の一手");
+        const ops=el("div","tpl-ops");
+        const move=(d,act)=>{
+          const j=i+d; if(j<0||j>=draft.steps.length) return;
+          [draft.steps[i],draft.steps[j]]=[draft.steps[j],draft.steps[i]];
+          renderRows();
+          const b=rowRefs[j][act]; if(b&&!b.disabled) b.focus(); else rowRefs[j].title.focus();
+        };
+        const up=btn("↑","tpl-icon",()=>move(-1,"up"));
+        up.disabled=i===0; up.title="上へ"; up.setAttribute("aria-label",(i+1)+"行目を上へ"); up.dataset.act="up";
+        const down=btn("↓","tpl-icon",()=>move(1,"down"));
+        down.disabled=i===draft.steps.length-1; down.title="下へ";
+        down.setAttribute("aria-label",(i+1)+"行目を下へ"); down.dataset.act="down";
+        const del=btn("✕","tpl-icon tpl-del",()=>{
+          draft.steps.splice(i,1); renderRows(); renderAnchors();
+          const r=rowRefs[Math.min(i,rowRefs.length-1)]; if(r) r.title.focus(); else add.focus();
+        });
+        del.title="この段階を消す"; del.setAttribute("aria-label",(i+1)+"行目を消す"); del.dataset.act="del";
+        ops.append(up,down,del);
+        row.append(title,next,label,when,ops);
+        rowsBox.append(row);
+        rowRefs.push({row,anchorSel,days,dir,label,title,next,up,down,del});
+      });
+    }
+    /* 間違いは、その行と欄を赤くして言葉でも知らせる */
+    function validate(){
+      const errors=[];
+      const bad=(msg,node,row)=>{ errors.push({msg,node});
+        if(node) node.classList.add("invalid"); if(row) row.classList.add("invalid"); };
+      errBox.textContent="";
+      m.querySelectorAll(".invalid").forEach(n=>n.classList.remove("invalid"));
+      const name=draft.name.trim();
+      if(!name) bad("型の名前が空欄です。",nameInput);
+      const seen=new Set();
+      const usedAnchors=draft.anchors.filter(a=>draft.steps.some(s=>s.anchorId===a.id));
+      for(const a of usedAnchors){
+        const n=a.name.trim(), input=anchorRefs.get(a.id);
+        if(!n) bad("使っている基準日の名前が空欄です。",input);
+        else if(n==="日付なし"||/[\s|、,:：]/.test(n)||/[+-]\d+$/.test(n))
+          bad("基準日「"+n+"」に空白や | は使えません。",input);
+        else if(seen.has(n)) bad("基準日「"+n+"」が重なっています。",input);
+        seen.add(n);
+      }
+      if(!draft.steps.length) bad("段階が1つもありません。「＋ 段階を足す」から足してください。",add);
+      const steps=draft.steps.map((s,i)=>{
+        const r=rowRefs[i], label=s.label.trim(), title=s.title.trim();
+        const where=(i+1)+"行目"+((label||title)?"（"+(label||title)+"）":"")+"：";
+        let offset=0;
+        if(s.anchorId&&s.dir!=="same"){
+          const v=String(s.days).trim();
+          if(!/^\d+$/.test(v)) bad(where+"日数は 35 のような数字で入れてください。",r.days,r.row);
+          else if(Number(v)===0) bad(where+"0日なら「当日」を選んでください。",r.days,r.row);
+          else if(Number(v)>3650) bad(where+"日数が大きすぎます。",r.days,r.row);
+          else offset=(s.dir==="before"?-1:1)*Number(v);
+        }
+        /* 線に出る名前は空でよい。空なら「やること」をそのまま線に出す */
+        if(label.includes("|")) bad(where+"線に出る名前に | は使えません。",r.label,r.row);
+        if(!title) bad(where+"やることが空欄です。",r.title,r.row);
+        else if(title.includes("|")) bad(where+"やることに | は使えません。",r.title,r.row);
+        const a=draft.anchors.find(x=>x.id===s.anchorId);
+        return {anchor:a?a.name.trim():"",offset,label,title,nextAction:s.nextAction.trim()};
+      });
+      if(errors.length){
+        for(const e of errors) errBox.append(el("div","",e.msg));
+        const first=errors[0].node;
+        if(first){ first.scrollIntoView({block:"nearest"}); first.focus(); }
+        return null;
+      }
+      return {name,anchors:usedAnchors.map(a=>a.name.trim()),steps};
+    }
+    function save(){
+      const v=validate(); if(!v) return;
+      const text=templateTextOf(v.name,v.anchors,v.steps);
+      let saved=origin==="own" ? data.templates.find(x=>x.id===source.ownId) : null;
+      if(saved) saved.text=text;
+      else { saved={id:uid(),text}; data.templates.push(saved); }
+      commit(); openTemplateCreate("own:"+saved.id);
+    }
+    const foot=el("div","tpl-footer");
+    const asText=btn("文字でコピー・貼る","tpl-textlink",()=>{
+      if(!draft.name.trim()&&!draft.steps.length){
+        openTemplateText("","",()=>openTemplateEditor()); return;
+      }
+      const v=validate(); if(!v) return;
+      openTemplateText(templateTextOf(v.name,v.anchors,v.steps),
+        origin==="own"?source.ownId:"",()=>openTemplateEditor({...source,...v},origin));
+    });
+    asText.id="template-text-open";
+    asText.title="係の人と型を渡し合うとき用です";
+    const saveBtn=btn(origin==="own"?"上書き保存":"自分の型として保存","btn primary",save);
+    saveBtn.id="template-editor-save";
+    foot.append(asText,el("span","tpl-spacer"),
+      btn("戻る","btn",()=>openTemplateCreate(source.key||"")));
+    if(origin==="own"){
+      const del=btn("この型を消す","btn danger",()=>{
+        if(!confirm("「"+draft.name.trim()+"」を消しますか？")) return;
+        data.templates=data.templates.filter(x=>x.id!==source.ownId);
+        commit(); openTemplateCreate();
+      });
+      del.id="template-editor-delete"; foot.append(del);
+    }
+    foot.append(saveBtn); m.append(foot);
+    m.addEventListener("keydown",e=>{
+      if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!e.isComposing){ e.preventDefault(); save(); }
+    });
+    renderRows(); renderAnchors(); nameInput.focus(); nameInput.select();
+  });
+}
+function openTemplateText(text,ownId,back){
+  modal(m=>{
+    m.classList.add("template-modal");
+    m.append(el("h2","","文字でコピー・貼る"));
+    m.append(el("p","","1行が1段階です。「入札日-35 仕様書 | 仕様書を作る | 前年度の仕様書を開く」のように、基準日からの日数、線に出る名前、やること、次の一手を書きます。線に出る名前は「入札日-35 | 仕様書を作る」のように省いてもかまいません。期限を持たない段階は「日付なし | 仕様書を作る」と書きます。コピーして係の人に渡し、もらった人はここへ貼って自分の型にできます。"));
+    const ta=document.createElement("textarea"); ta.id="template-text"; ta.rows=15; ta.spellcheck=false;
+    ta.value=text||""; m.append(field("型",ta));
+    const msg=el("div","note"); msg.id="template-text-msg"; m.append(msg);
+    const a=el("div","actions");
+    const copy=btn("コピーする","btn",async()=>{
+      ta.select();
+      try{ await navigator.clipboard.writeText(ta.value); }
+      catch(e){ document.execCommand("copy"); }
+      msg.textContent="コピーしました。";
+    });
+    copy.id="template-copy";
+    const save=btn("自分の型として保存","btn primary",()=>{
+      let tpl;
+      try{ tpl=parseTemplateText(ta.value); }
+      catch(e){ msg.textContent=e.message; ta.focus(); return; }
+      let saved=ownId ? data.templates.find(x=>x.id===ownId) : null;
+      if(!saved) saved=data.templates.find(x=>{
+        try{ return parseTemplateText(x.text).name===tpl.name; }catch(e){ return false; }
+      });
+      if(saved) saved.text=tpl.text;
+      else { saved={id:uid(),text:tpl.text}; data.templates.push(saved); }
+      commit(); openTemplateCreate("own:"+saved.id);
+    });
+    save.id="template-save";
+    a.append(btn("戻る","btn",back||(()=>openTemplateCreate(ownId?"own:"+ownId:""))),copy,save);
+    if(ownId){
+      const del=btn("この型を消す","btn danger",()=>{
+        data.templates=data.templates.filter(x=>x.id!==ownId); commit(); openTemplateCreate();
+      });
+      del.id="template-delete"; a.append(del);
+    }
+    m.append(a); ta.focus();
+  });
+}
+function templateTextFromTag(tag){
+  const tasks=scopedTasks().filter(x=>hasTag(x,tag)).map(x=>x.t)
+    .sort((a,b)=>((a.flow&&a.flow.order)??999)-((b.flow&&b.flow.order)??999)
+      || String(a.due||"9999-12-31").localeCompare(String(b.due||"9999-12-31"))
+      || String(a.createdAt).localeCompare(String(b.createdAt)));
+  const anchor=tasks.map(t=>t.due).filter(Boolean).sort()[0]||"";
+  const lines=["名前: "+tag+"の並び"];
+  if(anchor) lines.push("基準: 基準日");
+  for(const t of tasks){
+    const title=String(t.title||"").includes("：")
+      ? String(t.title).split("：").slice(1).join("：") : String(t.title||"");
+    /* 線の名前が「やること」と同じなら空欄だったものとして、空のまま戻す */
+    const raw=String((t.flow&&t.flow.label)||"").replace(/\|/g,"");
+    const label=t.flow ? (raw===title?"":raw)
+      : title.replace(/を.*$/,"").slice(0,6).replace(/\|/g,"");
+    const offset=t.due?daysBetween(anchor,t.due):0;
+    lines.push((t.due?"基準日":"日付なし")+(t.due&&offset>0?"+"+offset:t.due&&offset<0?offset:"")+(label?" "+label:"")+" | "+title
+      +(t.nextAction?" | "+t.nextAction:""));
+  }
+  return lines.join("\n");
+}
+/* 線は進み方の表示だけ。飛ばして終わった段階は丸だけ埋め、線は嘘をつかない。 */
+function renderFlows(box){
+  const groups=new Map();
+  for(const x of scopedTasks()){
+    const f=x.t.flow;
+    if(!f||!f.id||!hasTag(x,tagFilter[0])) continue;
+    const key=x.owner+":"+f.id;
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(x);
+  }
+  for(const steps of groups.values()){
+    steps.sort((a,b)=>(a.t.flow.order??999)-(b.t.flow.order??999)
+      || String(a.t.due||"").localeCompare(String(b.t.due||"")));
+    const f=steps[0].t.flow, done=steps.filter(x=>x.t.status==="完了").length;
+    let current=steps.findIndex(x=>x.t.status!=="完了");
+    if(current<0) current=steps.length;
+    const card=el("section","flowcard"); card.dataset.flow=f.id;
+    const head=el("div","flowhead");
+    head.append(el("b","",f.case||tagFilter[0]),
+      el("span","",(f.template?f.template+"　":"")+done+" / "+steps.length+" 完了"));
+    card.append(head);
+    const scroll=el("div","flowscroll"), track=el("div","flowsteps");
+    track.style.minWidth=Math.max(520,steps.length*62)+"px";
+    steps.forEach((x,i)=>{
+      const t=x.t, isDone=t.status==="完了";
+      const late=!isDone&&t.due&&t.due<todayStr();
+      const b=el("button","flowstep"+(isDone?" done":"")+(i===current?" current":"")
+        +(late?" late":"")+(!isDone&&(t.status==="対応中"||t.status==="返事待ち")?" active":"")
+        +(keyOf(x)===selected?" selected":""));
+      b.type="button"; b.dataset.label=t.flow.label||""; b.dataset.key=keyOf(x);
+      b.title=t.title+"　"+fmtFullDate(t.due)+"　"+t.status;
+      b.setAttribute("aria-label",b.title);
+      if(i<steps.length-1) b.append(el("span","flowseg"+(i<current?" lit":"")));
+      b.append(el("span","flownode",isDone?"✓":""),
+        el("span","flowlabel",t.flow.label||t.title),
+        el("span","flowdate",fmtDate(t.due)));
+      b.addEventListener("click",()=>{
+        pinnedFlow={key:keyOf(x),context:listContext()}; selected=keyOf(x); render();
+        const r=document.querySelector('.row[data-key="'+CSS.escape(selected)+'"]');
+        if(r) r.scrollIntoView({block:"nearest"});
+      });
+      track.append(b);
+    });
+    scroll.append(track); card.append(scroll); box.append(card);
+  }
 }
 
 /* ---------- フォルダと保存 ---------- */
@@ -749,16 +1521,21 @@ async function idbGet(){
 async function idbPut(h){
   try{ const db=await idb(); db.transaction("h","readwrite").objectStore("h").put(h,"dir"); }catch(e){}
 }
+async function idbClear(){
+  try{ const db=await idb(); db.transaction("h","readwrite").objectStore("h").delete("dir"); }catch(e){}
+}
 async function readNamedFile(name){
   const fh=await dir.getFileHandle(name);
   const f=await fh.getFile();
-  return {handle:fh, data:parseData(await f.text(),name)};
+  const sig=f.size+":"+f.lastModified;
+  if(name===OWN_FILE) ownSig=sig;
+  return {handle:fh, sig, data:parseData(await f.text(),name)};
 }
 async function inspectHtml(handle,name,force){
   const f=await handle.getFile();
   const sig=f.size+":"+f.lastModified;
   const c=peerCache.get(name);
-  if(!force && c && c.sig===sig) return c.result;   /* 変わっていないファイルの中身は読まない */
+  if(!force && c && c.sig===sig) return {...c.result,cached:true};
   const text=await f.text();
   let result;
   if(!/id\s*=\s*["']app-data["']/i.test(text)) result={type:"ignore",file:name};
@@ -769,32 +1546,34 @@ async function inspectHtml(handle,name,force){
   peerCache.set(name,{sig,result});
   return result;
 }
-async function refreshBossPeers(force){
+async function refreshPeers(force){
   const handles=[];
   for await (const h of dir.values())
     if(h.kind==="file" && /\.html?$/i.test(h.name)) handles.push(h);
   handles.sort((a,b)=>a.name.localeCompare(b.name,"ja",{numeric:true}));
   const present=new Set(handles.map(h=>h.name));
   for(const n of [...peerCache.keys()]) if(!present.has(n)) peerCache.delete(n);
-  for(const n of [...knownStaffByFile.keys()]) if(!present.has(n)) knownStaffByFile.delete(n);
-  const problems=[], found=[];
+  for(const n of [...knownByFile.keys()]) if(!present.has(n)) knownByFile.delete(n);
+  const problems=[], found=[]; let read=0,cached=0;
   for(const h of handles){          /* 共有フォルダへ負荷をかけないよう、1つずつ順に見る */
-    if(h.name===OWN_FILE || h.name===BOSS_FILE || h.name===TEMPLATE_FILE) continue;
+    if(h.name===OWN_FILE || h.name===TEMPLATE_FILE) continue;
     let r;
     try{ r=await inspectHtml(h,h.name,force); }
     catch(e){ r={type:"error",file:h.name,error:"読めません（"+(e&&e.message?e.message:e)+"）"}; }
-    if(r.type==="ignore") continue;  /* 関係ないHTMLは黙って飛ばす */
-    if(r.type==="boss"){ problems.push(h.name+"：上司用ファイルが複数あるので読みません"); continue; }
+    if(r.cached) cached++; else read++;
+    if(r.type==="ignore") continue;
     if(r.type==="error"){
-      const old=knownStaffByFile.get(h.name);
+      const old=knownByFile.get(h.name);
       if(old) found.push({file:h.name,data:old,error:r.error+"。前回読めた中身を表示しています"});
       else problems.push(h.name+"："+r.error);
       continue;
     }
     found.push({file:h.name,data:r.data,error:""});
   }
+  for(const x of found.filter(x=>x.data.id===ME)) problems.push(x.file+"：自分のファイルと同じIDなので読みません");
+  const found2=found.filter(x=>x.data.id!==ME);
   const byId=new Map();
-  for(const x of found){
+  for(const x of found2){
     if(!byId.has(x.data.id)) byId.set(x.data.id,[]);
     byId.get(x.data.id).push(x);
   }
@@ -805,74 +1584,79 @@ async function refreshBossPeers(force){
     else valid.push(group[0]);
   }
   valid.sort((a,b)=>a.file.localeCompare(b.file,"ja",{numeric:true}));
-  peers={}; staffIds=valid.map(x=>x.data.id);
-  for(const x of valid){ peers[x.data.id]=x; if(!x.error) knownStaffByFile.set(x.file,x.data); }
+  peers={}; peerIds=valid.map(x=>x.data.id);
+  for(const x of valid){ peers[x.data.id]=x; if(!x.error) knownByFile.set(x.file,x.data); }
   discoveryProblems=problems;
-  if(scope!=="all" && !staffIds.includes(scope)) scope="all";
+  discoveryStats={files:handles.length,read,cached,people:valid.length+1}; window.__discoveryStats=discoveryStats;
 }
-async function refreshStaffPeer(force){
-  try{
-    const h=await dir.getFileHandle(BOSS_FILE);
-    const r=await inspectHtml(h,BOSS_FILE,force);
-    if(r.type!=="boss") throw new Error(r.type==="error" ? r.error : "中身が上司用ファイルではありません");
-    peers.boss={data:r.data,file:BOSS_FILE,error:""};
-  }catch(e){
-    const old=(peers.boss||{}).data||null;
-    const raw=e&&e.message?e.message:String(e);
-    const msg = e&&e.name==="NotFoundError" ? "フォルダにありません"
-      : (raw.startsWith("読めません") ? raw : "読めません（"+raw+"）")+(old?"。前回読めた中身を表示しています":"");
-    peers.boss={data:old,file:BOSS_FILE,error:msg};
+function forgetStored(h){
+  if(storedDir===h){ storedDir=null; idbClear(); }
+}
+async function connectWithHandle(h){
+  if(h && h.requestPermission){
+    const p=await h.requestPermission({mode:"readwrite"});
+    if(p!=="granted"){ bannerMsg="フォルダへの許可がありませんでした。"; render(); return false; }
   }
-  discoveryProblems=[];
+  dir=h;
+  let mine;
+  try{ mine=await readNamedFile(OWN_FILE); }
+  catch(e){
+    dir=null; forgetStored(h);
+    const right=ownFolderName();
+    bannerMsg = e&&e.name==="NotFoundError"
+      ? "選んだのは「"+(h.name||"不明")+"」で、そこに "+OWN_FILE+" がありません。"
+        +(right ? (right===(h.name||"") ? "名前は同じでも別の場所のようです。下の場所の「"+right+"」を選んでください。"
+                                        : "正しいのは「"+right+"」です。") : "下の場所のフォルダを選んでください。")
+      : OWN_FILE+" が読めません（"+(e&&e.message?e.message:e)+"）。";
+    render(); return false;
+  }
+  if(mine.data.kind!==data.kind || mine.data.id!==ME){
+    dir=null; forgetStored(h);
+    bannerMsg="選んだ「"+(h.name||"不明")+"」の "+OWN_FILE+" は別の人のファイルです。"
+      +(ownFolderName()?"正しいのは「"+ownFolderName()+"」です。":"");
+    render(); return false;
+  }
+  /* 覚えるのは、正しいフォルダだと確かめてから。間違いを覚えると次も同じ所で止まる */
+  storedDir=h; idbPut(h);
+  connected=true; bannerMsg="";
+  await refreshPeers(true);
+  if(mine.data.revision!==baseRevision){
+    if(dirty){ conflict=mine.data; lastResult="別の画面で更新されています"; render(); openConflict(); return true; }
+    data=mine.data; baseRevision=data.revision;
+  }
+  if(!data.initialized){ data.initialized=true; dirty=true; }
+  if(!scopeTouched && directReports(ME).length){ scope="direct"; view="alert"; }
+  lastResult="フォルダを読みました";
+  render(); scheduleSave(); if(!data.configured) openProfile(true);
+  return true;
 }
-async function refreshPeers(force){ return IS_BOSS ? refreshBossPeers(force) : refreshStaffPeer(force); }
 async function connect(){
   if(connected){ await refreshAll(true); return; }
-  if(!IS_BOSS && OWN_FILE===TEMPLATE_FILE){
-    bannerMsg="これはひな形です。人数分コピーし、係員1.html などに名前を変えたファイルを開いてください。"; render(); return;
+  if(OWN_FILE===TEMPLATE_FILE){
+    bannerMsg="これはひな形です。人数分コピーし、一人ずつ名前を変えたファイルを開いてください。"; render(); return;
   }
   if(!window.showDirectoryPicker){
-    bannerMsg="このブラウザではフォルダにつなげません。EdgeかChromeで開いてください。"; render(); return;
+    bannerMsg="このブラウザではフォルダを選べません。EdgeかChromeで開いてください。"; render(); return;
   }
   try{
-    let h=storedDir;
-    if(h && h.requestPermission){
-      const p=await h.requestPermission({mode:"readwrite"});
-      if(p!=="granted") h=null;
-    }
-    if(!h){ h=await showDirectoryPicker({mode:"readwrite"}); idbPut(h); }
-    dir=h;
-    let mine;
-    try{ mine=await readNamedFile(OWN_FILE); }
-    catch(e){
-      dir=null;
-      bannerMsg = e&&e.name==="NotFoundError"
-        ? "選んだフォルダに "+OWN_FILE+" がありません。このファイルのある専用フォルダを選び直してください。"
-        : OWN_FILE+" が読めません（"+(e&&e.message?e.message:e)+"）。";
-      render(); return;
-    }
-    if(mine.data.kind!==data.kind || mine.data.id!==ME){
-      dir=null; bannerMsg="選んだフォルダの "+OWN_FILE+" は別の人のファイルです。"; render(); return;
-    }
-    connected=true; bannerMsg="";
-    await refreshPeers(true);
-    if(mine.data.revision!==baseRevision){
-      if(dirty){ conflict=mine.data; lastResult="別の画面で更新されています"; render(); return openConflict(); }
-      data=mine.data; baseRevision=data.revision;
-    }
-    if(!IS_BOSS && !data.initialized){ data.initialized=true; dirty=true; }  /* ファイル名から決めたIDを中へ固定する */
-    lastResult="つながりました";
-    render(); scheduleSave();
+    /* idを付けると、選択画面は前回この用途で選んだ場所から開きやすくなる */
+    const h=storedDir || await showDirectoryPicker({mode:"readwrite",id:"task-folder"});
+    await connectWithHandle(h);
   }catch(e){
     if(e&&e.name==="AbortError") return;
-    bannerMsg="つなげませんでした（"+(e&&e.message?e.message:e)+"）。"; render();
+    bannerMsg="フォルダを読めませんでした（"+(e&&e.message?e.message:e)+"）。"; render();
   }
 }
 async function refreshAll(force){
   if(!connected) return;
   try{
-    const mine=await readNamedFile(OWN_FILE);
-    if(mine.data.revision!==baseRevision && !dirty && !conflict){ data=mine.data; baseRevision=data.revision; }
+    /* 自分のファイルも、大きさと更新時刻が同じなら中身を読み直さない */
+    const fh=await dir.getFileHandle(OWN_FILE), f=await fh.getFile();
+    if(force || f.size+":"+f.lastModified!==ownSig){
+      ownSig=f.size+":"+f.lastModified;
+      const mine=parseData(await f.text(),OWN_FILE);
+      if(mine.revision!==baseRevision && !dirty && !conflict){ data=mine; baseRevision=data.revision; }
+    }
   }catch(e){ /* 自分のファイルが一時的に読めなくても画面は残す */ }
   await refreshPeers(!!force);
   render();
@@ -903,12 +1687,12 @@ async function saveNow(){
     if(mine.data.revision!==baseRevision){
       conflict=mine.data; lastResult="別の画面で更新されています"; saving=false; render(); return openConflict();
     }
-    data.schema=2; data.kind=IS_BOSS?"boss":"staff";
-    if(!IS_BOSS) data.initialized=true;
+    data.schema=3; data.kind="person"; data.initialized=true;
     data.revision=uid(); data.updatedAt=nowIso();
     const w=await mine.handle.createWritable();
     await w.write(serialize(PRISTINE,data));
     await w.close();
+    try{ const f=await mine.handle.getFile(); ownSig=f.size+":"+f.lastModified; }catch(e){ ownSig=""; }
     baseRevision=data.revision; dirty=false; lastSavedAt=nowIso();
     window.__lastSaveMs=performance.now()-t0;
     lastResult="保存しました";
@@ -1004,7 +1788,7 @@ function impTags(raw){
 function impAssignee(raw){
   const n=impNorm(raw); if(!n) return "";
   const hits=[];
-  for(const id of staffIds){
+  for(const id of directReports(ME)){
     const file=fileOf(id), stem=fileStem(file);
     const num=(stem.match(/(\d+)$/)||[])[1] || (String(id).match(/^staff(\d+)$/)||[])[1] || "";
     const cands=[id,nameOf(id),file,stem,num];
@@ -1025,7 +1809,8 @@ function impLooksCsv(text){
 function impKey(owner,title,due){
   return [owner||"",String(title||"").normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase(),due||""].join("\n");
 }
-function impAnalyze(text,forced,skipDup){
+function impAnalyze(text,forced,skipDup,mode){
+  const reqMode=mode==="requests";
   text=String(text==null?"":text).replace(/^\ufeff/,"");
   if(!text.trim()) return {rows:[],format:"",header:false};
   const format=forced||(text.includes("\t")?"tsv":impLooksCsv(text)?"csv":"text");
@@ -1041,7 +1826,7 @@ function impAnalyze(text,forced,skipDup){
   const keys=firstCells.map(impHeaderKey);
   const recognized=keys.filter(Boolean);
   const header=keys.includes("title")||recognized.length>=2;
-  const defaults=IS_BOSS?["assignee","title","due","tags"]:["title","due","status","nextAction","tags"];
+  const defaults=reqMode?["assignee","title","due","tags"]:["title","due","status","nextAction","tags"];
   const mapping={};
   if(header) keys.forEach((k,i)=>{ if(k&&mapping[k]===undefined) mapping[k]=i; });
   else defaults.forEach((k,i)=>{ mapping[k]=i; });
@@ -1053,9 +1838,9 @@ function impAnalyze(text,forced,skipDup){
   };
 
   const seen=new Map();
-  if(IS_BOSS){
+  if(reqMode){
     data.requests.forEach(r=>seen.set(impKey(r.assignee,r.title,r.due),"既存の依頼"));
-    for(const id of staffIds){ const p=peers[id];
+    for(const id of directReports(ME)){ const p=peers[id];
       if(p&&p.data) p.data.tasks.forEach(t=>{
         const k=impKey(id,t.title,t.due); if(!seen.has(k)) seen.set(k,"担当者の台帳");
       }); }
@@ -1064,7 +1849,7 @@ function impAnalyze(text,forced,skipDup){
   const rows=[];
   rawRows.forEach((cells,idx)=>{
     if(header&&idx===first) return;
-    const row={line:idx+1,title:"",due:"",status:IS_BOSS?"":"未着手",nextAction:"",
+    const row={line:idx+1,title:"",due:"",status:reqMode?"":"未着手",nextAction:"",
                tags:[],assignee:"",warnings:[],state:"import",reason:""};
     if(!cells.some(c=>String(c).trim())){
       row.state="skip"; row.reason="空行"; rows.push(row); return;
@@ -1074,7 +1859,7 @@ function impAnalyze(text,forced,skipDup){
     const d=impDate(cell(cells,"due")); row.due=d.due;
     if(d.warning) row.warnings.push(d.warning);
     row.tags=impTags(cell(cells,"tags"));
-    if(IS_BOSS){
+    if(reqMode){
       const rawWho=cell(cells,"assignee");
       row.assignee=impAssignee(rawWho);
       if(cell(cells,"status")||cell(cells,"nextAction"))
@@ -1090,7 +1875,7 @@ function impAnalyze(text,forced,skipDup){
       if(s.warning) row.warnings.push(s.warning);
       row.nextAction=cell(cells,"nextAction");
     }
-    const k=impKey(IS_BOSS?row.assignee:ME,row.title,row.due);
+    const k=impKey(reqMode?row.assignee:ME,row.title,row.due);
     if(seen.has(k)){
       if(skipDup){ row.state="duplicate"; row.reason=seen.get(k)+"と件名・期限が同じ"; }
       else row.warnings.push(seen.get(k)+"と重複しそう");
@@ -1108,26 +1893,35 @@ function undoLastImport(){
   if(!lastImport) return;
   if(!confirm("いま取り込んだ"+lastImport.count+"件を、まとめて取り消しますか？")) return;
   const ids=new Set(lastImport.ids);
-  if(IS_BOSS) data.requests=data.requests.filter(r=>!ids.has(r.id));
+  if(lastImport.mode==="requests") data.requests=data.requests.filter(r=>!ids.has(r.id));
   else data.tasks=data.tasks.filter(t=>!ids.has(t.id));
   lastImport=null; selected=""; commit();
 }
-function openImport(){
+function openImport(mode){
+  mode=(mode==="requests"&&directReports(ME).length)?"requests":"tasks"; const reqMode=mode==="requests";
   let forced="", analysis={rows:[],format:"",header:false};
   modal(m=>{
     m.classList.add("import-modal");
-    m.append(el("h2","",IS_BOSS?"依頼をまとめて記録する":"まとめて取り込む"));
-    m.append(el("p","",IS_BOSS
-      ? "Excelで範囲を選んでコピーし、ここへ貼ってください。見出しがあれば列の順番は問いません。担当が特定できない行は取り込みません。"
+    m.append(el("h2","",reqMode?"依頼をまとめて記録する":"まとめて取り込む"));
+    if(directReports(ME).length){
+      const ms=document.createElement("select"); ms.id="import-mode";
+      for(const [v,l] of [["tasks","自分のタスク"],["requests","直属への依頼"]]){
+        const o=el("option","",l); o.value=v; o.selected=v===mode; ms.append(o);
+      }
+      ms.addEventListener("change",()=>openImport(ms.value));
+      m.append(field("取り込むもの",ms));
+    }
+    m.append(el("p","",reqMode
+      ? "Excelで範囲を選んでコピーし、ここへ貼ってください。見出しがあれば列の順番は問いません。直属の部下でない行や、担当が特定できない行は取り込みません。"
       : "Excelで範囲を選んでコピーし、ここへ貼ってください。見出しがあれば列の順番は問いません。1行に1件の文字だけでも入ります。"));
-    m.append(el("div","note",IS_BOSS
+    m.append(el("div","note",reqMode
       ? "列：担当・件名・希望期限・タグ。担当は表示名かファイル名で（拡張子なしでも可）。既存は上書きしません。"
       : "列：件名・期限・状態・次の一手・タグ。件名だけでも可。既存は上書きしません。"));
     const ta=document.createElement("textarea");
     ta.id="import-text"; ta.rows=7; ta.spellcheck=false;
     ta.setAttribute("aria-label","取り込む表や文字");
-    ta.placeholder=IS_BOSS
-      ? "担当\t件名\t希望期限\tタグ\n係員1\t会議資料の確認\t12/18\t会議"
+    ta.placeholder=reqMode
+      ? "担当\t件名\t希望期限\tタグ\n"+nameOf(directReports(ME)[0])+"\t会議資料の確認\t12/18\t会議"
       : "件名\t期限\t状態\t次の一手\tタグ\n会議資料の確認\t12/18\t対応中\t資料を読む\t会議";
     m.append(field("貼り付け",ta));
 
@@ -1152,7 +1946,7 @@ function openImport(){
     m.append(el("div","note","Ctrl+Enterでも取り込めます。取り込んだ直後は、まとめて取り消せます。"));
 
     function update(){
-      analysis=impAnalyze(ta.value,forced,dup.checked);
+      analysis=impAnalyze(ta.value,forced,dup.checked,mode);
       preview.textContent="";
       const n=analysis.rows.filter(r=>r.state==="import").length;
       const d=analysis.rows.filter(r=>r.state==="duplicate").length;
@@ -1173,7 +1967,7 @@ function openImport(){
       preview.append(summary);
       const wrap=el("div","import-tablewrap");
       const table=document.createElement("table"); table.className="import-table";
-      const head=IS_BOSS?["行","扱い","担当","件名","希望期限","タグ","注意"]
+      const head=reqMode?["行","扱い","担当","件名","希望期限","タグ","注意"]
                         :["行","扱い","件名","期限","状態","次の一手","タグ","注意"];
       const thead=document.createElement("thead"), htr=document.createElement("tr");
       head.forEach(h=>htr.append(el("th","",h))); thead.append(htr); table.append(thead);
@@ -1184,10 +1978,10 @@ function openImport(){
         state.append(el("span","imp-badge "+r.state,
           r.state==="import"?"取り込む":r.state==="duplicate"?"重複":"飛ばす"));
         const cells=[el("td","imp-line",String(r.line)),state];
-        if(IS_BOSS) cells.push(el("td","",r.assignee?nameOf(r.assignee):"—"));
+        if(reqMode) cells.push(el("td","",r.assignee?nameOf(r.assignee):"—"));
         cells.push(el("td","imp-title",r.title||"（件名なし）"),
                    el("td","imp-date",r.due||"—"));
-        if(!IS_BOSS) cells.push(el("td","imp-status",r.status),el("td","imp-next",r.nextAction||"—"));
+        if(!reqMode) cells.push(el("td","imp-status",r.status),el("td","imp-next",r.nextAction||"—"));
         cells.push(el("td","imp-tags",r.tags.map(t=>"#"+t).join(" ")||"—"),
                    el("td","imp-note",[r.reason,...r.warnings].filter(Boolean).join("／")));
         tr.append(...cells); tbody.append(tr);
@@ -1197,19 +1991,19 @@ function openImport(){
         preview.append(el("div","note","先頭100行だけ表示しています。取り込みは全"+analysis.rows.length+"行が対象です。"));
     }
     function run(){
-      const rows=analysis.rows.filter(r=>r.state==="import");
+      const rows=analysis.rows.filter(r=>r.state==="import"&&(!reqMode||canRequest(r.assignee)));
       if(!rows.length) return;
       const ids=[], base=Date.now();
       rows.forEach((r,i)=>{
         const id=uid(), now=new Date(base+i).toISOString(); ids.push(id);
-        if(IS_BOSS) data.requests.push({id,title:r.title,assignee:r.assignee,due:r.due,
+        if(reqMode) data.requests.push({id,title:r.title,assignee:r.assignee,due:r.due,
           tag:r.tags[0]||"",createdAt:now});
         else data.tasks.push({id,title:r.title,due:r.due,status:r.status,
           nextAction:r.nextAction,tags:r.tags,createdAt:now,updatedAt:now,statusChangedAt:now});
       });
-      lastImport={ids,count:ids.length};
+      lastImport={ids,count:ids.length,mode};
       closeModal(); tagFilter=[]; tagMode="all"; query=""; $("search").value="";
-      view=IS_BOSS?"inbox":"all"; selected=""; commit();
+      view=reqMode?"sent":"all"; if(!reqMode){scope="me";scopeTouched=true;} selected=""; commit();
       const u=$("import-undo"); if(u) u.focus();
     }
     ta.addEventListener("paste",()=>{ forced=""; fileName.textContent=""; });
@@ -1235,7 +2029,7 @@ function openImport(){
 function exportCsv(){
   const q=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
   const rows=[["担当","件名","期限","状態","次の一手","タグ","記録","更新"]];
-  for(const x of sortItems(IS_BOSS?staffTasks():myTasks()))
+  for(const x of sortItems(scopedTasks()))
     rows.push([nameOf(x.owner),x.t.title,x.t.due,x.t.status,x.t.nextAction,(x.t.tags||[]).join(" / "),fmtTime(x.t.createdAt),fmtTime(x.t.updatedAt)]);
   const blob=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");
@@ -1246,7 +2040,9 @@ function exportCsv(){
 /* ---------- 操作 ---------- */
 $("connect-btn").addEventListener("click",connect);
 $("new-btn").addEventListener("click",openNew);
-$("new-btn").firstChild.textContent = IS_BOSS ? "＋ 依頼を記録する" : "＋ 新しいタスク";
+$("request-btn").addEventListener("click",openNewRequest);
+$("template-btn").addEventListener("click",()=>openTemplateCreate());
+$("template-btn").prepend(svgIcon("template",17));
 $("import-btn").addEventListener("click",openImport);
 $("import-btn").prepend(svgIcon("import",17));
 $("csv-btn").addEventListener("click",exportCsv);
@@ -1257,7 +2053,7 @@ $("theme-btn").addEventListener("click",()=>{
   themeMode = themeMode==="auto"?"light":themeMode==="light"?"dark":"auto";
   storeSet("task-folder-theme",themeMode); applyTheme();
 });
-$("search").addEventListener("input",e=>{ query=e.target.value.trim(); renderList(); renderDetail(); });
+$("search").addEventListener("input",e=>{ query=e.target.value.trim(); renderNav(); renderHead(); renderList(); renderDetail(); });
 document.addEventListener("keydown",e=>{
   const tag=(document.activeElement||{}).tagName;
   const typing=["INPUT","TEXTAREA","SELECT"].includes(tag);
@@ -1265,6 +2061,7 @@ document.addEventListener("keydown",e=>{
   if(typing||e.metaKey||e.ctrlKey||e.altKey||$("overlay")) return;
   const i=visible.findIndex(x=>keyOf(x)===selected);
   if(e.key==="n"||e.key==="N"){ e.preventDefault(); openNew(); }
+  else if((e.key==="r"||e.key==="R")&&directReports(ME).length){ e.preventDefault(); openNewRequest(); }
   else if(e.key==="/"){ e.preventDefault(); $("search").focus(); }
   else if(e.key==="ArrowDown"||e.key==="ArrowUp"){
     e.preventDefault();
@@ -1274,14 +2071,41 @@ document.addEventListener("keydown",e=>{
       if(r) r.scrollIntoView({block:"nearest"}); }
   }
   else if(e.key===" "){ const x=visible[i];
-    if(x&&x.kind==="task"&&!IS_BOSS){ e.preventDefault(); toggleDone(x.t); } }
+    if(x&&x.kind==="task"&&x.owner===ME){ e.preventDefault(); toggleDone(x.t); } }
   else if(e.key==="e"||e.key==="E"||e.key==="Enter"){
     const t=$("d-title")||$("a-next"); if(t){ e.preventDefault(); t.focus(); t.select&&t.select(); } }
+});
+/* 未接続の間だけ、フォルダのドラッグ＆ドロップでつなげる（正規のgetAsFileSystemHandle） */
+window.addEventListener("dragover",e=>{
+  if(connected || OWN_FILE===TEMPLATE_FILE) return;
+  if(e.dataTransfer && [...e.dataTransfer.types].includes("Files")){
+    e.preventDefault(); document.body.classList.add("dragging");
+  }
+});
+window.addEventListener("dragleave",e=>{ if(!e.relatedTarget) document.body.classList.remove("dragging"); });
+window.addEventListener("drop",async e=>{
+  document.body.classList.remove("dragging");
+  if(connected || OWN_FILE===TEMPLATE_FILE || !e.dataTransfer) return;
+  const items=[...e.dataTransfer.items].filter(x=>x.kind==="file" && x.getAsFileSystemHandle);
+  if(!items.length) return;
+  e.preventDefault();
+  const pending=items.map(x=>x.getAsFileSystemHandle()); /* dropの直後に呼ぶ必要がある */
+  try{
+    const handles=(await Promise.all(pending)).filter(Boolean);
+    const folder=handles.find(h=>h.kind==="directory");
+    if(!folder){
+      bannerMsg="落としたのはファイルのようです。"+OWN_FILE+" ではなく、それが入っているフォルダを落としてください。";
+      render(); return;
+    }
+    await connectWithHandle(folder);
+  }catch(err){
+    bannerMsg="フォルダを読めませんでした（"+(err&&err.message?err.message:err)+"）。"; render();
+  }
 });
 window.addEventListener("focus",()=>{ if(connected) refreshAll(); });
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&connected) refreshAll(); });
 setInterval(()=>{ if(connected&&!document.hidden) refreshAll(); },60000);   /* 控えめな間隔 */
 window.addEventListener("beforeunload",e=>{ if(dirty){ e.preventDefault(); e.returnValue=""; } });
 document.title="Task Folder - "+data.name;
-idbGet().then(h=>{ storedDir=h; });
+idbGet().then(h=>{ storedDir=h; if(h&&!connected) render(); });
 render();
