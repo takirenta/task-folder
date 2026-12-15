@@ -107,6 +107,27 @@ function cleanTags(list){
   }
   return out;
 }
+/* 要確認を出す日数。nullはその条件を出さない。何日前からは0（当日だけ）、
+   何日続いたら・たったらは1から。設定は見る側（自分のファイル）のものを使う。 */
+const ALERT_FIELDS=[
+  ["unstarted","未着手は、期限の何日前から",7,0],
+  ["near","次の一手が空欄・未更新は、期限の何日前から",14,0],
+  ["stale","未更新が何日続いたら",7,1],
+  ["waiting","返事待ちが何日続いたら",7,1],
+  ["noDue","期限なしで何日たったら",14,1]];
+function cleanAlerts(raw){
+  const out={};
+  for(const [key,,def,min] of ALERT_FIELDS){
+    out[key]=def;
+    if(!raw||typeof raw!=="object"||!(key in raw)) continue;
+    const v=raw[key];
+    if(v===null||v===""){ out[key]=null; continue; }
+    if(typeof v!=="number"&&typeof v!=="string") continue;
+    const n=Number(v);
+    if(Number.isInteger(n)&&n>=min&&n<=365) out[key]=n;
+  }
+  return out;
+}
 function parseData(html,filename){
   const m=String(html).match(/<script[^>]*id="app-data"[^>]*>([\s\S]*?)<\/script>/i);
   if(!m) throw new Error("台帳のデータが見つかりません");
@@ -125,6 +146,7 @@ function parseData(html,filename){
   d.accepted = Array.isArray(d.accepted) ? d.accepted : [];
   d.templates = (Array.isArray(d.templates)?d.templates:[])
     .filter(x=>x&&typeof x.text==="string").map(x=>({id:String(x.id||""),text:x.text}));
+  d.alerts=cleanAlerts(d.alerts);
   d.tasks.forEach(t=>{ t.tags=cleanTags(t.tags); });
   return d;
 }
@@ -250,30 +272,32 @@ function pendingOutgoing(){
     .filter(r=>{ const d=personData(r.assignee); return !(d&&d.accepted.includes(r.id)); })
     .map(r=>({kind:"req",owner:ME,t:r}));
 }
-/* 数か月先の仕事は静かに寝かせ、期限が近づいてから拾う */
+/* 数か月先の仕事は静かに寝かせ、期限が近づいてから拾う。
+   日数は自分の設定（data.alerts）。空欄（null）の条件は出さず、期限切れだけはいつも出す。 */
 function reasons(t){
   if(t.status==="完了") return [];
-  const today=todayStr(), out=[];
+  const today=todayStr(), out=[], a=data.alerts;
   const waiting=t.status==="返事待ち"
     ? daysBetween(dateOfIso(t.statusChangedAt||t.updatedAt||t.createdAt),today) : 0;
+  const waitingDue=a.waiting!==null&&t.status==="返事待ち"&&waiting>=a.waiting;
   if(!t.due){
-    if(waiting>=7) out.push("返事待ち "+waiting+"日");
+    if(waitingDue) out.push("返事待ち "+waiting+"日");
     const d=daysBetween(dateOfIso(t.createdAt),today);
-    if(d>=14) out.push("期限なしで"+d+"日");
+    if(a.noDue!==null&&d>=a.noDue) out.push("期限なしで"+d+"日");
     return out;
   }
   const until=daysBetween(today,t.due);
   if(until<0){
     out.push("期限を"+(-until)+"日超過");
-    if(waiting>=7) out.push("返事待ち "+waiting+"日");
+    if(waitingDue) out.push("返事待ち "+waiting+"日");
     return out;
   }
-  if(until<=7 && t.status==="未着手")
+  if(a.unstarted!==null&&until<=a.unstarted && t.status==="未着手")
     out.push(until===0 ? "今日が期限で未着手" : "期限まで"+until+"日で未着手");
-  if(waiting>=7 && until<30) out.push("返事待ち "+waiting+"日");
-  if(until<=14){
+  if(waitingDue && until<30) out.push("返事待ち "+waiting+"日");
+  if(a.near!==null&&until<=a.near){
     const stale=daysBetween(dateOfIso(t.updatedAt||t.createdAt),today);
-    if(stale>=7) out.push("期限が近いのに"+stale+"日未更新");
+    if(a.stale!==null&&stale>=a.stale) out.push("期限が近いのに"+stale+"日未更新");
     if(!String(t.nextAction||"").trim()) out.push("期限が近いのに次の一手が空欄");
   }
   return out;
@@ -368,8 +392,10 @@ function requestInView(t,v){
   if(v==="all") return true;
   if(v==="today") return !!t.due && t.due<=today;
   if(v==="week") return !!t.due && t.due<=addDays(today,6);
-  if(v==="alert") return t.due ? daysBetween(today,t.due)<=7
-    : daysBetween(dateOfIso(t.createdAt),today)>=14;
+  if(v==="alert"){ const a=data.alerts;
+    if(!t.due) return a.noDue!==null&&daysBetween(dateOfIso(t.createdAt),today)>=a.noDue;
+    const until=daysBetween(today,t.due);
+    return until<0||(a.unstarted!==null&&until<=a.unstarted); }
   return false;
 }
 function inCurrentCondition(x,cat){
@@ -537,11 +563,37 @@ function openProfile(first){
     }
     m.append(field("表示名",name),field("役職",title),field("所属",unit),field("直属の上司",mgr));
     if(!connected) m.append(el("div","note","上司は、専用フォルダを選んだあとに選べます。"));
+    const alertInputs={};
+    if(!first){
+      m.append(el("h3","alerthead","要確認を出すタイミング"));
+      for(const [key,label,,min] of ALERT_FIELDS){
+        const i=textInput(data.alerts[key]===null?"":String(data.alerts[key]),"p-alert-"+key);
+        i.inputMode="numeric"; i.autocomplete="off"; i.dataset.min=String(min);
+        i.addEventListener("input",()=>i.setCustomValidity(""));
+        alertInputs[key]=i;
+        const row=el("div","alertrow");
+        row.append(el("label","",label),i,el("span","","日"));
+        m.append(row);
+      }
+      m.append(el("div","note","期限切れはいつも出ます。空欄にした条件は出ません。"));
+    }
     const a=el("div","actions");
     a.append(btn(first?"あとで":"やめる","btn",closeModal),btn("保存する","btn primary",()=>{
       const v=name.value.trim(); if(!v){ name.focus(); return; }
+      const alerts={...data.alerts};
+      for(const [key,, ,min] of ALERT_FIELDS){
+        const i=alertInputs[key]; if(!i) continue;
+        const s=i.value.trim();
+        if(!s){ alerts[key]=null; continue; }
+        const n=/^\d+$/.test(s)?Number(s):NaN;
+        if(!Number.isInteger(n)||n<min||n>365){
+          i.setCustomValidity(min+"から365までの整数を入れるか、空欄にしてください。");
+          i.reportValidity(); i.focus(); return;
+        }
+        alerts[key]=n;
+      }
       data.name=v; data.title=title.value.trim(); data.unit=unit.value.trim();
-      data.managerId=mgr.value; data.configured=true; scope="me"; scopeTouched=false;
+      data.managerId=mgr.value; data.configured=true; data.alerts=alerts; scope="me"; scopeTouched=false;
       document.title="Task Folder - "+data.name; closeModal(); commit();
     }));
     m.append(a); name.focus();
@@ -655,7 +707,7 @@ function renderHead(){
     const c=el("div","cards");
     const defs=[["期限切れ",rest.filter(x=>x.t.due&&x.t.due<today).length,true],
                 ["期限まで7日以内",rest.filter(x=>x.t.due&&daysBetween(today,x.t.due)>=0&&daysBetween(today,x.t.due)<=7).length,false],
-                ["返事待ち7日以上",rest.filter(x=>reasons(x.t).some(r=>r.startsWith("返事待ち"))).length,false],
+                [data.alerts.waiting===null?"返事待ち":"返事待ち"+data.alerts.waiting+"日以上",rest.filter(x=>reasons(x.t).some(r=>r.startsWith("返事待ち"))).length,false],
                 ["要確認",rest.filter(x=>reasons(x.t).length>0).length,false]];
     for(const [l,n,al] of defs){ const k=el("div","card"+(al&&n?" alert":"")); k.append(el("span","",l),el("b","",String(n))); c.append(k); }
     cards.append(c);
@@ -902,6 +954,16 @@ function modal(build){
   return m;
 }
 function closeModal(){ const o=$("overlay"); if(o) o.remove(); }
+/* ダイアログのどこにいても Ctrl+Enter（Macは Cmd+Enter も）で登録。
+   捕捉段階で止めるので、タグ欄の Enter 確定や件名の Enter と二重には走らない。
+   タグ欄の未確定の文字は getTags() が拾う。IME変換中は暴発させない。 */
+function submitOnCtrlEnter(m,add){
+  m.addEventListener("keydown",e=>{
+    if(e.key!=="Enter"||!(e.ctrlKey||e.metaKey)) return;
+    if(e.isComposing||e.keyCode===229) return;
+    e.preventDefault(); e.stopPropagation(); add();
+  },true);
+}
 function openNew(){
   modal(m=>{
     m.append(el("h2","","新しいタスク"));
@@ -912,7 +974,7 @@ function openNew(){
     m.append(field("件名",title));
     const g=el("div","grid2"); g.append(field("期限",due),field("次の一手",next)); m.append(g);
     m.append(field("タグ",te.node));
-    m.append(el("div","note","整理はタグだけで十分です。あとからタグで絞れます。"));
+    m.append(el("div","note","整理はタグだけで十分です。Ctrl+Enterで追加できます。"));
     const fromTemplate=btn("決まった並びなら、型から作る","tagmorebtn",()=>openTemplateCreate());
     fromTemplate.id="new-from-template"; m.append(fromTemplate);
     const a=el("div","actions");
@@ -925,6 +987,7 @@ function openNew(){
       closeModal(); scope="me"; scopeTouched=true; if(view==="inbox"||view==="sent"||view==="done") view="all"; commit();
     };
     a.append(btn("やめる","btn",closeModal),btn("追加する","btn primary",add)); m.append(a);
+    submitOnCtrlEnter(m,add);
     title.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229) add(); });
     title.focus();
   });
@@ -939,7 +1002,7 @@ function openNewRequest(){
         : "先に専用フォルダを選んでください。"));
       const a=el("div","actions"); a.append(btn("閉じる","btn primary",closeModal)); m.append(a); return;
     }
-    m.append(el("p","","依頼できるのは直属の部下だけです。残すのは件名・担当・希望期限・タグだけです。"));
+    m.append(el("p","","依頼できるのは直属の部下だけです。残すのは件名・担当・希望期限・タグだけです。Ctrl+Enterで依頼できます。"));
     const who=document.createElement("select"); who.id="n-assignee";
     for(const id of direct){ const o=el("option","",labelOf(id)); o.value=id; who.append(o); }
     const title=textInput("","n-title"); title.placeholder="件名";
@@ -960,6 +1023,7 @@ function openNewRequest(){
       closeModal(); tagFilter=[]; tagMode="all"; view="sent"; commit();
     };
     a.append(btn("やめる","btn",closeModal),btn("依頼する","btn primary",add)); m.append(a);
+    submitOnCtrlEnter(m,add);
     title.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229) add(); });
     title.focus();
   });

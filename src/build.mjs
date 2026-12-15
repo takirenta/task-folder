@@ -8,6 +8,8 @@ const css = fs.readFileSync(path.join(DIR,'style.css'),'utf8')
 .detail .field input#d-title{font-size:17px;font-weight:700}
 `;
 const js = fs.readFileSync(path.join(DIR,'app.js'),'utf8');
+/* favicon。直下の favicon.svg を読み、単一HTMLで持ち運べるよう data URI で埋める。 */
+const FAVICON = 'data:image/svg+xml,' + encodeURIComponent(fs.readFileSync(path.join(OUT,'favicon.svg'),'utf8').trim());
 /* 全員同じひな形。人数分コピーし、初回接続で表示名・役職・直属の上司を決める。 */
 const FILES_TO_BUILD = [
   {file:'ひな形.html', label:'ひな形',
@@ -23,6 +25,7 @@ function html(p){
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Task Folder - ${p.label}</title>
+<link rel="icon" href="${FAVICON}">
 <script type="application/json" id="app-data">${JSON.stringify(data)}</script>
 <style>${css}</style>
 </head>
@@ -30,7 +33,7 @@ function html(p){
 <div class="app">
   <aside class="side">
    <div class="sidescroll">
-    <div class="logo"><div class="mark"><svg class="icn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg></div><div><b>Task Folder</b><span>ONE PERSON, ONE FILE</span></div></div>
+    <div class="logo"><div class="mark"><svg class="icn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg></div><div><b>Task Folder</b><span>MAY THE FILE BE WITH YOU</span></div></div>
     <div class="peoplebox" id="who-box"></div>
     <div class="peoplebox" id="scope-box"></div>
     <div class="navlabel">表示</div>
