@@ -70,6 +70,7 @@ const ICONS = {
   today:'<rect x="4" y="6" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8 4v4M16 4v4"/><circle cx="12" cy="15.4" r="1.7" fill="currentColor" stroke="none"/>',
   week:'<rect x="4" y="6" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8 4v4M16 4v4"/><g fill="currentColor" stroke="none"><circle cx="8.4" cy="14" r="1.15"/><circle cx="12" cy="14" r="1.15"/><circle cx="15.6" cy="14" r="1.15"/><circle cx="8.4" cy="17.4" r="1.15"/><circle cx="12" cy="17.4" r="1.15"/></g>',
   alert:'<path d="M5.5 21V4"/><path d="M5.5 5h11.5l-2.6 3.5 2.6 3.5H5.5"/>',
+  undated:'<rect x="4" y="6" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8 4v4M16 4v4M9 15.4h6"/>',
   all:'<path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/><g fill="currentColor" stroke="none"><circle cx="5" cy="6.5" r="1.35"/><circle cx="5" cy="12" r="1.35"/><circle cx="5" cy="17.5" r="1.35"/></g>',
   sent:'<path d="M12 15V4.2M8.2 7.6L12 3.8l3.8 3.8"/><path d="M5 12.5V19a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-6.5"/>',
   done:'<path d="M4.5 12.5l5 5L19.5 6.5"/>',
@@ -175,8 +176,8 @@ let listLimit=200, listLimitContext="", ownSig="";
 let lastImport=null;
 let pinnedFlow=null;   /* 線から選んだ完了段階を、その絞り込みの間だけ一覧にも出す */
 const lingeringDone=new Map();   /* 完了済みだが、今の一覧に10秒だけ残す表示状態 */
-/* 4つ目は表示切替の1文字キー。Inbox / Requests / Today / Week / Check / All / Done。 */
-const VIEWS=[["inbox","受信箱","inbox","i"],["sent","未確認の依頼","sent","r"],["today","今日","today","t"],["week","今週","week","w"],["alert","要確認","alert","c"],["all","すべて","all","a"],["done","完了","done","d"]];
+/* 4つ目は表示切替の1文字キー。Inbox / Requests / Today / Week / Check / Undated / All / Done。 */
+const VIEWS=[["inbox","受信箱","inbox","i"],["sent","未確認の依頼","sent","r"],["today","今日","today","t"],["week","今週","week","w"],["alert","要確認","alert","c"],["undated","期限なし","undated","u"],["all","すべて","all","a"],["done","完了","done","d"]];
 
 function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)); }
 function nowIso(){ return new Date().toISOString(); }
@@ -309,6 +310,7 @@ function inView(t,v){
   if(t.status==="完了") return false;
   if(v==="all") return true;
   if(v==="alert") return reasons(t).length>0;
+  if(v==="undated") return !t.due;   /* 期限なしは一覧の底に沈むので、左に常時1行置く。嘘の期限は入れない */
   if(v==="today") return !!t.due && t.due<=today;
   if(v==="week") return !!t.due && t.due<=addDays(today,6);
   return true;
@@ -803,7 +805,8 @@ function renderList(){
     const disc=el("div","disc"); disc.append(svgIcon("empty",30)); e.append(disc);
     e.append(el("div","", tagFilter.length ? "選んだタグに合うものはありません。"
       : view==="inbox" ? "受信箱は空です。" : view==="sent" ? "未確認の依頼はありません。"
-      : view==="alert" ? "要確認はありません。" : "ここには何もありません。"));
+      : view==="alert" ? "要確認はありません。" : view==="undated" ? "期限なしのタスクはありません。"
+      : "ここには何もありません。"));
     if(tagFilter.length) e.append(btn("絞り込みを解除","btn",()=>{clearTagFilter();render();}));
     box.append(e); return;
   }
@@ -837,7 +840,8 @@ function rowNode(x){
     sub.append(el("span","reason","未確認　"),
       document.createTextNode(x.owner===ME ? "担当 "+nameOf(t.assignee)+"　"+fmtTime(t.createdAt)+" に記録" : nameOf(x.owner)+"から　"+fmtTime(t.createdAt)));
   } else {
-    const rs=reasons(t);
+    /* 期限なし分類では右端に経過を出すので、同じ意味の要確認理由だけ重ねない */
+    const rs=reasons(t).filter(r=>!(view==="undated"&&!tagFilter.length&&r.startsWith("期限なしで")));
     if(rs.length && view!=="done") sub.append(el("span","reason",rs.join(" ／ ")+"　"));
     const bits=[];
     if(t.nextAction) bits.push("次："+t.nextAction);
@@ -849,8 +853,12 @@ function rowNode(x){
   const tags=tagsOf(x);
   if(tags.length){ const tw=el("div","rowtags"); tags.slice(0,3).forEach(n=>tw.append(tagChip(n)));
     if(tags.length>3) tw.append(el("span","tagmore","+"+(tags.length-3))); row.append(tw); }
-  const due=el("div","due"+(t.due&&t.due<todayStr()&&t.status!=="完了"?" late":""));
-  due.append(el("b","",x.kind==="req"&&t.due?"希望 "+fmtDate(t.due):fmtDate(t.due)));
+  const undatedRow=view==="undated"&&!tagFilter.length&&x.kind==="task"&&!t.due;
+  const due=el("div","due"+(undatedRow?" undated":"")+(t.due&&t.due<todayStr()&&t.status!=="完了"?" late":""));
+  if(undatedRow){
+    const d=Math.max(0,daysBetween(dateOfIso(t.createdAt),todayStr()));
+    due.append(el("b","",d===0?"期限なし・今日":"期限なし・"+d+"日経過"));
+  } else due.append(el("b","",x.kind==="req"&&t.due?"希望 "+fmtDate(t.due):fmtDate(t.due)));
   due.append(el("span","",x.kind==="req"?"未確認":t.status));
   row.append(due);
   return row;

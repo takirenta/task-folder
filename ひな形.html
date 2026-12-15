@@ -20,7 +20,7 @@
  --red:#d70015;--red-bg:rgba(255,59,48,.1);--amber:#9a5b00;--amber-bg:rgba(255,149,0,.14);--green:#248a3d;
  --shadow:0 24px 70px rgba(0,0,0,.22),0 2px 10px rgba(0,0,0,.1);
  --wall:radial-gradient(720px 520px at 8% -6%,rgba(90,150,255,.34),transparent 62%),radial-gradient(640px 520px at 102% 108%,rgba(255,150,180,.24),transparent 62%),radial-gradient(560px 440px at 78% -10%,rgba(120,220,210,.2),transparent 60%),linear-gradient(140deg,#e7edf5,#f5f5f7 46%,#f2eaf0);
- --v-inbox:#3634a3;--v-today:#0060c9;--v-week:#d70015;--v-waiting:#00707d;--v-alert:#c25100;--v-all:#1d1d1f;--v-done:#248a3d;
+ --v-inbox:#3634a3;--v-today:#0060c9;--v-week:#d70015;--v-waiting:#00707d;--v-alert:#c25100;--v-undated:#00707d;--v-all:#1d1d1f;--v-done:#248a3d;
  --t0:#0040c9;--t1:#1d7a38;--t2:#9a5b00;--t3:#5e35b8;--t4:#55555a;
  --ring:rgba(0,113,227,.5)
 }
@@ -36,7 +36,7 @@
  --red:#ff6961;--red-bg:rgba(255,69,58,.16);--amber:#ffb340;--amber-bg:rgba(255,159,10,.16);--green:#30d158;
  --shadow:0 24px 70px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.4);
  --wall:radial-gradient(720px 520px at 8% -6%,rgba(30,80,190,.5),transparent 62%),radial-gradient(640px 520px at 102% 108%,rgba(150,50,110,.36),transparent 62%),radial-gradient(560px 440px at 78% -10%,rgba(10,110,120,.32),transparent 60%),linear-gradient(140deg,#171b26,#1b1b1f 46%,#221922);
- --v-inbox:#7d7aff;--v-today:#409cff;--v-week:#ff6961;--v-waiting:#40c8e0;--v-alert:#ffb340;--v-all:#f5f5f7;--v-done:#30d158;
+ --v-inbox:#7d7aff;--v-today:#409cff;--v-week:#ff6961;--v-waiting:#40c8e0;--v-alert:#ffb340;--v-undated:#40c8e0;--v-all:#f5f5f7;--v-done:#30d158;
  --t0:#64b5ff;--t1:#4ade80;--t2:#ffb340;--t3:#da8fff;--t4:#c7c7cc;
  --ring:rgba(10,132,255,.6)
 }
@@ -53,7 +53,7 @@
  --red:#ff6961;--red-bg:rgba(255,69,58,.16);--amber:#ffb340;--amber-bg:rgba(255,159,10,.16);--green:#30d158;
  --shadow:0 24px 70px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.4);
  --wall:radial-gradient(720px 520px at 8% -6%,rgba(30,80,190,.5),transparent 62%),radial-gradient(640px 520px at 102% 108%,rgba(150,50,110,.36),transparent 62%),radial-gradient(560px 440px at 78% -10%,rgba(10,110,120,.32),transparent 60%),linear-gradient(140deg,#171b26,#1b1b1f 46%,#221922);
- --v-inbox:#7d7aff;--v-today:#409cff;--v-week:#ff6961;--v-waiting:#40c8e0;--v-alert:#ffb340;--v-all:#f5f5f7;--v-done:#30d158;
+ --v-inbox:#7d7aff;--v-today:#409cff;--v-week:#ff6961;--v-waiting:#40c8e0;--v-alert:#ffb340;--v-undated:#40c8e0;--v-all:#f5f5f7;--v-done:#30d158;
  --t0:#64b5ff;--t1:#4ade80;--t2:#ffb340;--t3:#da8fff;--t4:#c7c7cc;
  --ring:rgba(10,132,255,.6)
 }
@@ -87,6 +87,7 @@ svg.icn{display:block;flex:none}
 .disc.week{background:linear-gradient(180deg,#ff6259,#ff3b30)}
 .disc.waiting{background:linear-gradient(180deg,#4cc3d9,#24a3b8)}
 .disc.alert{background:linear-gradient(180deg,#ffab2e,#ff9500)}
+.disc.undated{background:linear-gradient(180deg,#4cc3d9,#24a3b8)}
 .disc.all{background:linear-gradient(180deg,#7c7c80,#636366)}
 .disc.sent{background:linear-gradient(180deg,#c98ae0,#9a58bd)}
 .disc.done{background:linear-gradient(180deg,#43d16c,#2fbf53)}
@@ -130,7 +131,7 @@ kbd{background:var(--fill);border:0;border-radius:5px;padding:1px 6px;font-size:
 .head{padding:30px 36px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .head h1{font-size:35px;font-weight:700;letter-spacing:-.022em;margin:0;line-height:1.15}
 .head h1.v-inbox{color:var(--v-inbox)}.head h1.v-today{color:var(--v-today)}.head h1.v-week{color:var(--v-week)}
-.head h1.v-waiting{color:var(--v-waiting)}.head h1.v-alert{color:var(--v-alert)}.head h1.v-all{color:var(--v-all)}.head h1.v-done{color:var(--v-done)}.head h1.v-sent{color:var(--v-inbox)}
+.head h1.v-waiting{color:var(--v-waiting)}.head h1.v-alert{color:var(--v-alert)}.head h1.v-undated{color:var(--v-undated)}.head h1.v-all{color:var(--v-all)}.head h1.v-done{color:var(--v-done)}.head h1.v-sent{color:var(--v-inbox)}
 .head .date{color:var(--text2);font-size:13.5px;font-weight:500}
 .head .summary{margin-left:auto;font-size:12.5px;color:var(--text2);text-align:right;font-variant-numeric:tabular-nums}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:18px 36px 4px}
@@ -160,6 +161,7 @@ kbd{background:var(--fill);border:0;border-radius:5px;padding:1px 6px;font-size:
 .c2{background:rgba(255,149,0,.16);color:var(--t2)}.c3{background:rgba(175,82,222,.14);color:var(--t3)}
 .c4{background:var(--fill);color:var(--t4)}
 .due{margin-left:auto;text-align:right;flex:none;width:94px}
+.due.undated{width:140px;white-space:nowrap}
 .due b{display:block;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .due span{font-size:11.5px;color:var(--text2)}
 .due.late b{color:var(--red)}
@@ -515,6 +517,7 @@ const ICONS = {
   today:'<rect x="4" y="6" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8 4v4M16 4v4"/><circle cx="12" cy="15.4" r="1.7" fill="currentColor" stroke="none"/>',
   week:'<rect x="4" y="6" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8 4v4M16 4v4"/><g fill="currentColor" stroke="none"><circle cx="8.4" cy="14" r="1.15"/><circle cx="12" cy="14" r="1.15"/><circle cx="15.6" cy="14" r="1.15"/><circle cx="8.4" cy="17.4" r="1.15"/><circle cx="12" cy="17.4" r="1.15"/></g>',
   alert:'<path d="M5.5 21V4"/><path d="M5.5 5h11.5l-2.6 3.5 2.6 3.5H5.5"/>',
+  undated:'<rect x="4" y="6" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8 4v4M16 4v4M9 15.4h6"/>',
   all:'<path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/><g fill="currentColor" stroke="none"><circle cx="5" cy="6.5" r="1.35"/><circle cx="5" cy="12" r="1.35"/><circle cx="5" cy="17.5" r="1.35"/></g>',
   sent:'<path d="M12 15V4.2M8.2 7.6L12 3.8l3.8 3.8"/><path d="M5 12.5V19a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-6.5"/>',
   done:'<path d="M4.5 12.5l5 5L19.5 6.5"/>',
@@ -620,8 +623,8 @@ let listLimit=200, listLimitContext="", ownSig="";
 let lastImport=null;
 let pinnedFlow=null;   /* 線から選んだ完了段階を、その絞り込みの間だけ一覧にも出す */
 const lingeringDone=new Map();   /* 完了済みだが、今の一覧に10秒だけ残す表示状態 */
-/* 4つ目は表示切替の1文字キー。Inbox / Requests / Today / Week / Check / All / Done。 */
-const VIEWS=[["inbox","受信箱","inbox","i"],["sent","未確認の依頼","sent","r"],["today","今日","today","t"],["week","今週","week","w"],["alert","要確認","alert","c"],["all","すべて","all","a"],["done","完了","done","d"]];
+/* 4つ目は表示切替の1文字キー。Inbox / Requests / Today / Week / Check / Undated / All / Done。 */
+const VIEWS=[["inbox","受信箱","inbox","i"],["sent","未確認の依頼","sent","r"],["today","今日","today","t"],["week","今週","week","w"],["alert","要確認","alert","c"],["undated","期限なし","undated","u"],["all","すべて","all","a"],["done","完了","done","d"]];
 
 function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)); }
 function nowIso(){ return new Date().toISOString(); }
@@ -754,6 +757,7 @@ function inView(t,v){
   if(t.status==="完了") return false;
   if(v==="all") return true;
   if(v==="alert") return reasons(t).length>0;
+  if(v==="undated") return !t.due;   /* 期限なしは一覧の底に沈むので、左に常時1行置く。嘘の期限は入れない */
   if(v==="today") return !!t.due && t.due<=today;
   if(v==="week") return !!t.due && t.due<=addDays(today,6);
   return true;
@@ -1248,7 +1252,8 @@ function renderList(){
     const disc=el("div","disc"); disc.append(svgIcon("empty",30)); e.append(disc);
     e.append(el("div","", tagFilter.length ? "選んだタグに合うものはありません。"
       : view==="inbox" ? "受信箱は空です。" : view==="sent" ? "未確認の依頼はありません。"
-      : view==="alert" ? "要確認はありません。" : "ここには何もありません。"));
+      : view==="alert" ? "要確認はありません。" : view==="undated" ? "期限なしのタスクはありません。"
+      : "ここには何もありません。"));
     if(tagFilter.length) e.append(btn("絞り込みを解除","btn",()=>{clearTagFilter();render();}));
     box.append(e); return;
   }
@@ -1282,7 +1287,8 @@ function rowNode(x){
     sub.append(el("span","reason","未確認　"),
       document.createTextNode(x.owner===ME ? "担当 "+nameOf(t.assignee)+"　"+fmtTime(t.createdAt)+" に記録" : nameOf(x.owner)+"から　"+fmtTime(t.createdAt)));
   } else {
-    const rs=reasons(t);
+    /* 期限なし分類では右端に経過を出すので、同じ意味の要確認理由だけ重ねない */
+    const rs=reasons(t).filter(r=>!(view==="undated"&&!tagFilter.length&&r.startsWith("期限なしで")));
     if(rs.length && view!=="done") sub.append(el("span","reason",rs.join(" ／ ")+"　"));
     const bits=[];
     if(t.nextAction) bits.push("次："+t.nextAction);
@@ -1294,8 +1300,12 @@ function rowNode(x){
   const tags=tagsOf(x);
   if(tags.length){ const tw=el("div","rowtags"); tags.slice(0,3).forEach(n=>tw.append(tagChip(n)));
     if(tags.length>3) tw.append(el("span","tagmore","+"+(tags.length-3))); row.append(tw); }
-  const due=el("div","due"+(t.due&&t.due<todayStr()&&t.status!=="完了"?" late":""));
-  due.append(el("b","",x.kind==="req"&&t.due?"希望 "+fmtDate(t.due):fmtDate(t.due)));
+  const undatedRow=view==="undated"&&!tagFilter.length&&x.kind==="task"&&!t.due;
+  const due=el("div","due"+(undatedRow?" undated":"")+(t.due&&t.due<todayStr()&&t.status!=="完了"?" late":""));
+  if(undatedRow){
+    const d=Math.max(0,daysBetween(dateOfIso(t.createdAt),todayStr()));
+    due.append(el("b","",d===0?"期限なし・今日":"期限なし・"+d+"日経過"));
+  } else due.append(el("b","",x.kind==="req"&&t.due?"希望 "+fmtDate(t.due):fmtDate(t.due)));
   due.append(el("span","",x.kind==="req"?"未確認":t.status));
   row.append(due);
   return row;
