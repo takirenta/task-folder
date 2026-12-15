@@ -175,7 +175,8 @@ let listLimit=200, listLimitContext="", ownSig="";
 let lastImport=null;
 let pinnedFlow=null;   /* 線から選んだ完了段階を、その絞り込みの間だけ一覧にも出す */
 const lingeringDone=new Map();   /* 完了済みだが、今の一覧に10秒だけ残す表示状態 */
-const VIEWS=[["inbox","受信箱","inbox"],["sent","未確認の依頼","sent"],["today","今日","today"],["week","今週","week"],["alert","要確認","alert"],["all","すべて","all"],["done","完了","done"]];
+/* 4つ目は表示切替の1文字キー。Inbox / Requests / Today / Week / Check / All / Done。 */
+const VIEWS=[["inbox","受信箱","inbox","i"],["sent","未確認の依頼","sent","r"],["today","今日","today","t"],["week","今週","week","w"],["alert","要確認","alert","c"],["all","すべて","all","a"],["done","完了","done","d"]];
 
 function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)); }
 function nowIso(){ return new Date().toISOString(); }
@@ -512,7 +513,7 @@ function renderSide(){
   box.append(row);
   if(data.unit) box.append(el("small","",data.unit));
   const sb=$("scope-box"); sb.textContent="";
-  sb.append(el("small","","見る範囲"));
+  const scopeLabel=el("small","","見る範囲"); scopeLabel.append(el("kbd","","S")); sb.append(scopeLabel);
   const sc=document.createElement("select"); sc.id="scope-select"; sc.setAttribute("aria-label","見る範囲");
   const direct=directReports(ME), desc=descendants(ME);
   const opts=[["me","自分"]];
@@ -578,7 +579,7 @@ function openProfile(first){
       m.append(el("div","note","期限切れはいつも出ます。空欄にした条件は出ません。"));
     }
     const a=el("div","actions");
-    a.append(btn(first?"あとで":"やめる","btn",closeModal),btn("保存する","btn primary",()=>{
+    const saveProfile=()=>{
       const v=name.value.trim(); if(!v){ name.focus(); return; }
       const alerts={...data.alerts};
       for(const [key,, ,min] of ALERT_FIELDS){
@@ -595,21 +596,26 @@ function openProfile(first){
       data.name=v; data.title=title.value.trim(); data.unit=unit.value.trim();
       data.managerId=mgr.value; data.configured=true; data.alerts=alerts; scope="me"; scopeTouched=false;
       document.title="Task Folder - "+data.name; closeModal(); commit();
-    }));
+    };
+    a.append(btn(first?"あとで":"やめる","btn",closeModal),btn("保存する","btn primary",saveProfile));
+    submitOnCtrlEnter(m,saveProfile);
     m.append(a); name.focus();
   });
 }
+function selectView(v){ tagFilter=[]; tagMode="all"; view=v; render(); }
 function renderNav(){
   const nav=$("nav"); nav.textContent="";
-  for(const [v,label,ic] of VIEWS){
+  for(const [v,label,ic,key] of VIEWS){
     const b=el("button","item"+(!tagFilter.length&&v===view?" on":"")); b.type="button"; b.dataset.view=v;
+    b.title=label+"（"+key.toUpperCase()+"）";
     const disc=el("span","disc "+(v==="inbox"?"inbox":v)); disc.append(svgIcon(ic,16));
     b.append(disc,document.createTextNode(label));
     const n = v==="inbox" ? pendingIncoming().filter(x=>requestInScope(x)&&matches(x)).length
       : v==="sent" ? pendingOutgoing().filter(x=>requestInScope(x)&&matches(x)).length
       : scopedTasks().filter(x=>inView(x.t,v)&&matches(x)).length;
-    b.append(el("span","n"+((v==="alert"||v==="inbox")&&n?" alert":""),String(n)));
-    b.addEventListener("click",()=>{ tagFilter=[]; tagMode="all"; view=v; render(); });
+    b.append(el("kbd","key",key.toUpperCase()),
+      el("span","n"+((v==="alert"||v==="inbox")&&n?" alert":""),String(n)));
+    b.addEventListener("click",()=>selectView(v));
     nav.append(b);
   }
 }
@@ -617,7 +623,7 @@ function renderTags(){
   const box=$("tag-section"); box.textContent="";
   const tags=allTags(); pruneTagFilter(tags);
   if(!tags.length) return;
-  box.append(el("div","navlabel","タグ"));
+  const tagLabel=el("div","navlabel","タグ"); tagLabel.append(el("kbd","","F")); box.append(tagLabel);
   if(tags.length>12){
     const search=textInput(tagQuery,"tag-search","search");
     search.placeholder="タグを探す"; search.setAttribute("aria-label","タグを探す");
@@ -646,6 +652,45 @@ function renderTags(){
     box.append(btn(tagsExpanded?"タグをたたむ":"他"+(tags.length-shown.length)+"種類のタグ","tagmorebtn",
       ()=>{ tagsExpanded=!tagsExpanded; renderTags(); }));
   else if(q && !matched.length) box.append(el("div","tagnone","合うタグはありません"));
+}
+/* タグは数が増えるので、Fで開いて打って絞り、↑↓とEnterで選ぶ。Enterは複数選べるよう開いたまま。 */
+function openTagPicker(){
+  const tags=allTags(); if(!tags.length) return;
+  let cursor=0, shown=tags;
+  modal(m=>{
+    m.append(el("h2","","タグで絞る"));
+    const q=textInput("","tag-pick-q","search"); q.placeholder="タグを探す"; q.autocomplete="off";
+    q.setAttribute("aria-label","タグを探す");
+    const list=el("div","tagpick"); list.id="tag-pick-list";
+    m.append(field("タグ",q),list,
+      el("div","note","↑↓で選び、Enterで付け外し。Escで閉じます。"));
+    function paint(){
+      const s=q.value.trim().replace(/^#+/,"").toLowerCase();
+      shown=s?tags.filter(([n])=>n.toLowerCase().includes(s)):tags;
+      cursor=Math.max(0,Math.min(shown.length-1,cursor));
+      list.textContent="";
+      if(!shown.length){ list.append(el("div","tagnone","合うタグはありません")); return; }
+      shown.forEach(([name,n],i)=>{
+        const b=el("button","item"+(i===cursor?" cursor":"")); b.type="button"; b.dataset.tag=name;
+        b.setAttribute("aria-pressed",String(tagPicked(name)));
+        b.append(el("span","checkmark",tagPicked(name)?"✓":""),
+          el("span","hash "+tagClass(name),"#"),el("span","tagname",name),el("span","n",String(n)));
+        b.addEventListener("click",()=>{ cursor=i; toggleTagFilter(name); paint(); q.focus(); });
+        list.append(b);
+      });
+      const cur=list.children[cursor]; if(cur) cur.scrollIntoView({block:"nearest"});
+    }
+    q.addEventListener("input",()=>{ cursor=0; paint(); });
+    q.addEventListener("keydown",e=>{
+      if(e.isComposing||e.keyCode===229) return;
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+        e.preventDefault(); cursor+=e.key==="ArrowDown"?1:-1; paint();
+      }else if(e.key==="Enter"&&shown[cursor]){
+        e.preventDefault(); toggleTagFilter(shown[cursor][0]); paint();
+      }
+    });
+    paint(); q.focus();
+  });
 }
 function peerProblems(){
   return [...new Set([...discoveryProblems,
@@ -1223,6 +1268,7 @@ function openTemplateCreate(initialKey){
     sel.addEventListener("change",()=>{
       current=templates.find(x=>x.key===sel.value)||templates[0]; paint();
     });
+    submitOnCtrlEnter(m,()=>{ const c=$("template-create"); if(c&&!c.disabled) c.click(); });
     paint();
   });
 }
@@ -1455,9 +1501,7 @@ function openTemplateEditor(source,origin){
       del.id="template-editor-delete"; foot.append(del);
     }
     foot.append(saveBtn); m.append(foot);
-    m.addEventListener("keydown",e=>{
-      if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!e.isComposing){ e.preventDefault(); save(); }
-    });
+    submitOnCtrlEnter(m,save);
     renderRows(); renderAnchors(); nameInput.focus(); nameInput.select();
   });
 }
@@ -1497,6 +1541,7 @@ function openTemplateText(text,ownId,back){
       });
       del.id="template-delete"; a.append(del);
     }
+    submitOnCtrlEnter(m,()=>save.click());
     m.append(a); ta.focus();
   });
 }
@@ -2082,9 +2127,7 @@ function openImport(mode){
       }catch(e){ fileName.textContent="ファイルを読めませんでした"; }
       update(); ta.focus();
     });
-    m.addEventListener("keydown",e=>{
-      if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){ e.preventDefault(); run(); }
-    });
+    submitOnCtrlEnter(m,run);
     update(); ta.focus();
   });
 }
@@ -2119,14 +2162,35 @@ $("theme-btn").addEventListener("click",()=>{
 });
 $("search").addEventListener("input",e=>{ query=e.target.value.trim(); renderNav(); renderHead(); renderList(); renderDetail(); });
 document.addEventListener("keydown",e=>{
-  const tag=(document.activeElement||{}).tagName;
-  const typing=["INPUT","TEXTAREA","SELECT"].includes(tag);
-  if(e.key==="Escape"){ if($("overlay")) closeModal(); else if(typing) document.activeElement.blur(); return; }
+  const active=document.activeElement||{};
+  const typing=["INPUT","TEXTAREA","SELECT"].includes(active.tagName)||active.isContentEditable;
+  if(e.isComposing) return;   /* 変換中はどこでも触らない */
+  const imeKey=e.keyCode===229;   /* 日本語入力に取られた最初のキー。入力・ダイアログの中では無効 */
+  if(imeKey&&(typing||$("overlay"))) return;
+  if(e.key==="Escape"&&!imeKey){
+    if($("overlay")) closeModal();
+    else if(typing) document.activeElement.blur();
+    else if(query){ query=""; $("search").value=""; render(); }
+    else if(tagFilter.length){ clearTagFilter(); render(); }
+    return; }
   if(typing||e.metaKey||e.ctrlKey||e.altKey||$("overlay")) return;
   const i=visible.findIndex(x=>keyOf(x)===selected);
-  if(e.key==="n"||e.key==="N"){ e.preventDefault(); openNew(); }
-  else if((e.key==="r"||e.key==="R")&&directReports(ME).length){ e.preventDefault(); openNewRequest(); }
-  else if(e.key==="/"){ e.preventDefault(); $("search").focus(); }
+  /* ASCIIが届けばそれが正（配列変更を壊さない）。Process・かな等なら物理キーで補う。 */
+  const ascii=e.key.length===1&&e.key>=" "&&e.key<="~";
+  const ch=ascii ? (/^[a-z]$/i.test(e.key)?e.key.toLowerCase():"")
+    : (/^Key[A-Z]$/.test(e.code||"")?e.code.slice(3).toLowerCase():"");
+  /* SlashはJIS・USとも / のキー。Shift付き（?）は拾わない。 */
+  const slash=e.key==="/"||(!ascii&&!e.shiftKey&&(e.code==="Slash"||e.code==="NumpadDivide"));
+  if(imeKey&&!ch&&!slash) return;   /* IME経由でEsc・矢印・Enter・Spaceを横取りしない */
+  const viewKey=!e.shiftKey&&ch ? VIEWS.find(v=>v[3]===ch) : null;
+  if(e.shiftKey&&ch==="r"&&directReports(ME).length){
+    e.preventDefault(); openNewRequest(); }   /* RはRequests表示。依頼の新規記録はShift+R */
+  else if(viewKey){ e.preventDefault(); selectView(viewKey[0]); }
+  else if(ch==="n"){ e.preventDefault(); openNew(); }
+  else if(ch==="f"){ e.preventDefault(); openTagPicker(); }
+  else if(ch==="k"){ e.preventDefault(); openTemplateCreate(); }   /* 型。Tは今日 */
+  else if(ch==="s"){ const s=$("scope-select"); if(s){ e.preventDefault(); s.focus(); } }
+  else if(slash){ e.preventDefault(); $("search").focus(); }
   else if(e.key==="ArrowDown"||e.key==="ArrowUp"){
     e.preventDefault();
     const n=visible[Math.max(0,Math.min(visible.length-1,i+(e.key==="ArrowDown"?1:-1)))];
@@ -2134,9 +2198,9 @@ document.addEventListener("keydown",e=>{
       const r=document.querySelector('.row[data-key="'+CSS.escape(selected)+'"]');
       if(r) r.scrollIntoView({block:"nearest"}); }
   }
-  else if(e.key===" "){ const x=visible[i];
+  else if(e.key===" "&&active.tagName!=="BUTTON"){ const x=visible[i];
     if(x&&x.kind==="task"&&x.owner===ME){ e.preventDefault(); toggleDone(x.t); } }
-  else if(e.key==="e"||e.key==="E"||e.key==="Enter"){
+  else if(ch==="e"||(e.key==="Enter"&&active.tagName!=="BUTTON")){
     const t=$("d-title")||$("a-next"); if(t){ e.preventDefault(); t.focus(); t.select&&t.select(); } }
 });
 /* 未接続の間だけ、フォルダのドラッグ＆ドロップでつなげる（正規のgetAsFileSystemHandle） */

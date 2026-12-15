@@ -33,7 +33,7 @@ function html(p){
 <div class="app">
   <aside class="side">
    <div class="sidescroll">
-    <div class="logo"><div class="mark"><img src="${FAVICON}" width="33" height="33" alt="" aria-hidden="true"></div><div><b>Task Folder</b><span>MAY THE FILE BE WITH YOU</span></div></div>
+    <div class="logo"><div class="mark"><img src="${FAVICON}" width="33" height="33" alt="" aria-hidden="true"></div></div>
     <div class="peoplebox" id="who-box"></div>
     <div class="peoplebox" id="scope-box"></div>
     <div class="navlabel">表示</div>
@@ -41,7 +41,7 @@ function html(p){
     <div id="tag-section"></div>
     <div class="navlabel">道具</div>
     <div class="sideactions">
-      <button id="template-btn" type="button">型から作る</button>
+      <button id="template-btn" type="button">型から作る<kbd>K</kbd></button>
       <button id="import-btn" type="button">まとめて取り込む</button>
       <button id="csv-btn" type="button">CSVを書き出す</button>
       <button id="print-btn" type="button">印刷</button>
@@ -54,7 +54,7 @@ function html(p){
     <div class="top">
       <div class="search"><svg class="icn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="search" type="search" placeholder="タスクを検索" autocomplete="off"><kbd>/</kbd></div>
       <button class="btn" id="connect-btn" type="button">フォルダを選ぶ</button>
-      <button class="btn" id="request-btn" type="button" style="display:none">直属へ依頼<kbd>R</kbd></button><button class="btn primary" id="new-btn" type="button">＋ 新しいタスク<kbd>N</kbd></button>
+      <button class="btn" id="request-btn" type="button" style="display:none">直属へ依頼<kbd>⇧R</kbd></button><button class="btn primary" id="new-btn" type="button">＋ 新しいタスク<kbd>N</kbd></button>
     </div>
     <div id="banner"></div>
     <div class="head"><h1 id="view-title"></h1><div class="date" id="today-label"></div><div class="summary" id="summary"></div></div>
@@ -63,7 +63,7 @@ function html(p){
     <div class="list" id="list"></div>
     <div class="keys">
       <span><kbd>N</kbd>新規</span><span><kbd>↑</kbd><kbd>↓</kbd>移動</span><span><kbd>Enter</kbd>開く</span>
-      <span><kbd>Space</kbd>完了</span><span><kbd>/</kbd>検索</span>
+      <span><kbd>Space</kbd>完了</span><span><kbd>/</kbd>検索</span><span><kbd>Esc</kbd>戻る</span>
     </div>
   </main>
   <aside class="detail" id="detail"></aside>

@@ -74,11 +74,9 @@ svg.icn{display:block;flex:none}
 /* サイドバー */
 .side{width:242px;flex:none;background:var(--sidebar);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-right:.5px solid var(--sep);display:flex;flex-direction:column;padding:20px 12px 14px;overflow:hidden}
 .sidescroll{flex:1;min-height:0;overflow:auto;margin:0 -6px;padding:0 6px 6px}
-.logo{display:flex;align-items:center;gap:11px;padding:2px 10px 20px}
+.logo{display:flex;align-items:center;padding:2px 10px 14px}
 .mark{width:33px;height:33px;border-radius:9px;flex:none;box-shadow:0 3px 8px rgba(11,16,32,.28)}
 .mark img{display:block;width:33px;height:33px}
-.logo b{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
-.logo span{display:block;font-size:8.5px;font-weight:600;color:var(--text2);letter-spacing:.05em;margin-top:1px;white-space:nowrap}
 .navlabel{font-size:11.5px;color:var(--text2);padding:18px 10px 5px;font-weight:700}
 .item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:6px 10px;border-radius:9px;font-size:14px;font-weight:500;margin:1px 0;transition:background .13s}
 .item:hover{background:var(--hover)}
@@ -93,6 +91,14 @@ svg.icn{display:block;flex:none}
 .disc.sent{background:linear-gradient(180deg,#c98ae0,#9a58bd)}
 .disc.done{background:linear-gradient(180deg,#43d16c,#2fbf53)}
 .item .n{margin-left:auto;font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums}
+.item .key{margin-left:auto;padding:0 5px;font-size:10px;line-height:16px;color:var(--text3)}
+#nav .item{gap:8px;white-space:nowrap}
+#nav .n{margin-left:4px;min-width:18px;text-align:center}
+.navlabel kbd,.peoplebox small kbd{margin-left:6px;padding:0 5px;font-size:10px;color:var(--text3)}
+.sideactions kbd{margin-left:auto;padding:0 5px;font-size:10px;color:var(--text3)}
+.tagpick{display:grid;gap:2px;max-height:46vh;overflow:auto;margin-top:10px}
+.tagpick .item.cursor{background:var(--fill2)}
+.tagpick .checkmark{width:16px;flex:none;color:var(--accent);font-weight:700}
 .item .n.alert{background:#ff3b30;color:#fff;border-radius:20px;padding:0 7px;min-width:20px;text-align:center;font-size:12px;font-weight:700;line-height:19px}
 .sideactions{padding:2px 0;display:grid}
 .sideactions button{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--text);border-radius:9px;padding:7px 10px;text-align:left;font-size:13px;white-space:nowrap;font-weight:500;transition:background .13s}
@@ -400,7 +406,7 @@ body.dragging .connectguide{outline:2px dashed var(--accent);outline-offset:3px}
 <div class="app">
   <aside class="side">
    <div class="sidescroll">
-    <div class="logo"><div class="mark"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22n%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2326324d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230b1020%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url(%23n)%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%228%22%20r%3D%221.2%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2230%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.5%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2230%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M20%2044L53%2011M44%2044L11%2011%22%20stroke%3D%22%2320d96b%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22%2F%3E%3Cpath%20d%3D%22M20%2044L53%2011M44%2044L11%2011%22%20stroke%3D%22%234dff8a%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M20%2044L53%2011M44%2044L11%2011%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M10%2054L19%2045M54%2054L45%2045%22%20stroke%3D%22%23c7cedb%22%20stroke-width%3D%227%22%2F%3E%3Cpath%20d%3D%22M13%2051L16%2048M51%2051L48%2048%22%20stroke%3D%22%23596579%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2227.5%22%20r%3D%223%22%20fill%3D%22%23eaffef%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2248%22%20r%3D%221.3%22%20fill%3D%22%23ff453a%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2248%22%20r%3D%221.3%22%20fill%3D%22%23ff453a%22%2F%3E%3C%2Fsvg%3E" width="33" height="33" alt="" aria-hidden="true"></div><div><b>Task Folder</b><span>MAY THE FILE BE WITH YOU</span></div></div>
+    <div class="logo"><div class="mark"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22n%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2326324d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230b1020%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url(%23n)%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%228%22%20r%3D%221.2%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2230%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.5%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2230%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M20%2044L53%2011M44%2044L11%2011%22%20stroke%3D%22%2320d96b%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22%2F%3E%3Cpath%20d%3D%22M20%2044L53%2011M44%2044L11%2011%22%20stroke%3D%22%234dff8a%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M20%2044L53%2011M44%2044L11%2011%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M10%2054L19%2045M54%2054L45%2045%22%20stroke%3D%22%23c7cedb%22%20stroke-width%3D%227%22%2F%3E%3Cpath%20d%3D%22M13%2051L16%2048M51%2051L48%2048%22%20stroke%3D%22%23596579%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2227.5%22%20r%3D%223%22%20fill%3D%22%23eaffef%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2248%22%20r%3D%221.3%22%20fill%3D%22%23ff453a%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2248%22%20r%3D%221.3%22%20fill%3D%22%23ff453a%22%2F%3E%3C%2Fsvg%3E" width="33" height="33" alt="" aria-hidden="true"></div></div>
     <div class="peoplebox" id="who-box"></div>
     <div class="peoplebox" id="scope-box"></div>
     <div class="navlabel">表示</div>
@@ -408,7 +414,7 @@ body.dragging .connectguide{outline:2px dashed var(--accent);outline-offset:3px}
     <div id="tag-section"></div>
     <div class="navlabel">道具</div>
     <div class="sideactions">
-      <button id="template-btn" type="button">型から作る</button>
+      <button id="template-btn" type="button">型から作る<kbd>K</kbd></button>
       <button id="import-btn" type="button">まとめて取り込む</button>
       <button id="csv-btn" type="button">CSVを書き出す</button>
       <button id="print-btn" type="button">印刷</button>
@@ -421,7 +427,7 @@ body.dragging .connectguide{outline:2px dashed var(--accent);outline-offset:3px}
     <div class="top">
       <div class="search"><svg class="icn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="search" type="search" placeholder="タスクを検索" autocomplete="off"><kbd>/</kbd></div>
       <button class="btn" id="connect-btn" type="button">フォルダを選ぶ</button>
-      <button class="btn" id="request-btn" type="button" style="display:none">直属へ依頼<kbd>R</kbd></button><button class="btn primary" id="new-btn" type="button">＋ 新しいタスク<kbd>N</kbd></button>
+      <button class="btn" id="request-btn" type="button" style="display:none">直属へ依頼<kbd>⇧R</kbd></button><button class="btn primary" id="new-btn" type="button">＋ 新しいタスク<kbd>N</kbd></button>
     </div>
     <div id="banner"></div>
     <div class="head"><h1 id="view-title"></h1><div class="date" id="today-label"></div><div class="summary" id="summary"></div></div>
@@ -430,7 +436,7 @@ body.dragging .connectguide{outline:2px dashed var(--accent);outline-offset:3px}
     <div class="list" id="list"></div>
     <div class="keys">
       <span><kbd>N</kbd>新規</span><span><kbd>↑</kbd><kbd>↓</kbd>移動</span><span><kbd>Enter</kbd>開く</span>
-      <span><kbd>Space</kbd>完了</span><span><kbd>/</kbd>検索</span>
+      <span><kbd>Space</kbd>完了</span><span><kbd>/</kbd>検索</span><span><kbd>Esc</kbd>戻る</span>
     </div>
   </main>
   <aside class="detail" id="detail"></aside>
@@ -614,7 +620,8 @@ let listLimit=200, listLimitContext="", ownSig="";
 let lastImport=null;
 let pinnedFlow=null;   /* 線から選んだ完了段階を、その絞り込みの間だけ一覧にも出す */
 const lingeringDone=new Map();   /* 完了済みだが、今の一覧に10秒だけ残す表示状態 */
-const VIEWS=[["inbox","受信箱","inbox"],["sent","未確認の依頼","sent"],["today","今日","today"],["week","今週","week"],["alert","要確認","alert"],["all","すべて","all"],["done","完了","done"]];
+/* 4つ目は表示切替の1文字キー。Inbox / Requests / Today / Week / Check / All / Done。 */
+const VIEWS=[["inbox","受信箱","inbox","i"],["sent","未確認の依頼","sent","r"],["today","今日","today","t"],["week","今週","week","w"],["alert","要確認","alert","c"],["all","すべて","all","a"],["done","完了","done","d"]];
 
 function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)); }
 function nowIso(){ return new Date().toISOString(); }
@@ -951,7 +958,7 @@ function renderSide(){
   box.append(row);
   if(data.unit) box.append(el("small","",data.unit));
   const sb=$("scope-box"); sb.textContent="";
-  sb.append(el("small","","見る範囲"));
+  const scopeLabel=el("small","","見る範囲"); scopeLabel.append(el("kbd","","S")); sb.append(scopeLabel);
   const sc=document.createElement("select"); sc.id="scope-select"; sc.setAttribute("aria-label","見る範囲");
   const direct=directReports(ME), desc=descendants(ME);
   const opts=[["me","自分"]];
@@ -1017,7 +1024,7 @@ function openProfile(first){
       m.append(el("div","note","期限切れはいつも出ます。空欄にした条件は出ません。"));
     }
     const a=el("div","actions");
-    a.append(btn(first?"あとで":"やめる","btn",closeModal),btn("保存する","btn primary",()=>{
+    const saveProfile=()=>{
       const v=name.value.trim(); if(!v){ name.focus(); return; }
       const alerts={...data.alerts};
       for(const [key,, ,min] of ALERT_FIELDS){
@@ -1034,21 +1041,26 @@ function openProfile(first){
       data.name=v; data.title=title.value.trim(); data.unit=unit.value.trim();
       data.managerId=mgr.value; data.configured=true; data.alerts=alerts; scope="me"; scopeTouched=false;
       document.title="Task Folder - "+data.name; closeModal(); commit();
-    }));
+    };
+    a.append(btn(first?"あとで":"やめる","btn",closeModal),btn("保存する","btn primary",saveProfile));
+    submitOnCtrlEnter(m,saveProfile);
     m.append(a); name.focus();
   });
 }
+function selectView(v){ tagFilter=[]; tagMode="all"; view=v; render(); }
 function renderNav(){
   const nav=$("nav"); nav.textContent="";
-  for(const [v,label,ic] of VIEWS){
+  for(const [v,label,ic,key] of VIEWS){
     const b=el("button","item"+(!tagFilter.length&&v===view?" on":"")); b.type="button"; b.dataset.view=v;
+    b.title=label+"（"+key.toUpperCase()+"）";
     const disc=el("span","disc "+(v==="inbox"?"inbox":v)); disc.append(svgIcon(ic,16));
     b.append(disc,document.createTextNode(label));
     const n = v==="inbox" ? pendingIncoming().filter(x=>requestInScope(x)&&matches(x)).length
       : v==="sent" ? pendingOutgoing().filter(x=>requestInScope(x)&&matches(x)).length
       : scopedTasks().filter(x=>inView(x.t,v)&&matches(x)).length;
-    b.append(el("span","n"+((v==="alert"||v==="inbox")&&n?" alert":""),String(n)));
-    b.addEventListener("click",()=>{ tagFilter=[]; tagMode="all"; view=v; render(); });
+    b.append(el("kbd","key",key.toUpperCase()),
+      el("span","n"+((v==="alert"||v==="inbox")&&n?" alert":""),String(n)));
+    b.addEventListener("click",()=>selectView(v));
     nav.append(b);
   }
 }
@@ -1056,7 +1068,7 @@ function renderTags(){
   const box=$("tag-section"); box.textContent="";
   const tags=allTags(); pruneTagFilter(tags);
   if(!tags.length) return;
-  box.append(el("div","navlabel","タグ"));
+  const tagLabel=el("div","navlabel","タグ"); tagLabel.append(el("kbd","","F")); box.append(tagLabel);
   if(tags.length>12){
     const search=textInput(tagQuery,"tag-search","search");
     search.placeholder="タグを探す"; search.setAttribute("aria-label","タグを探す");
@@ -1085,6 +1097,45 @@ function renderTags(){
     box.append(btn(tagsExpanded?"タグをたたむ":"他"+(tags.length-shown.length)+"種類のタグ","tagmorebtn",
       ()=>{ tagsExpanded=!tagsExpanded; renderTags(); }));
   else if(q && !matched.length) box.append(el("div","tagnone","合うタグはありません"));
+}
+/* タグは数が増えるので、Fで開いて打って絞り、↑↓とEnterで選ぶ。Enterは複数選べるよう開いたまま。 */
+function openTagPicker(){
+  const tags=allTags(); if(!tags.length) return;
+  let cursor=0, shown=tags;
+  modal(m=>{
+    m.append(el("h2","","タグで絞る"));
+    const q=textInput("","tag-pick-q","search"); q.placeholder="タグを探す"; q.autocomplete="off";
+    q.setAttribute("aria-label","タグを探す");
+    const list=el("div","tagpick"); list.id="tag-pick-list";
+    m.append(field("タグ",q),list,
+      el("div","note","↑↓で選び、Enterで付け外し。Escで閉じます。"));
+    function paint(){
+      const s=q.value.trim().replace(/^#+/,"").toLowerCase();
+      shown=s?tags.filter(([n])=>n.toLowerCase().includes(s)):tags;
+      cursor=Math.max(0,Math.min(shown.length-1,cursor));
+      list.textContent="";
+      if(!shown.length){ list.append(el("div","tagnone","合うタグはありません")); return; }
+      shown.forEach(([name,n],i)=>{
+        const b=el("button","item"+(i===cursor?" cursor":"")); b.type="button"; b.dataset.tag=name;
+        b.setAttribute("aria-pressed",String(tagPicked(name)));
+        b.append(el("span","checkmark",tagPicked(name)?"✓":""),
+          el("span","hash "+tagClass(name),"#"),el("span","tagname",name),el("span","n",String(n)));
+        b.addEventListener("click",()=>{ cursor=i; toggleTagFilter(name); paint(); q.focus(); });
+        list.append(b);
+      });
+      const cur=list.children[cursor]; if(cur) cur.scrollIntoView({block:"nearest"});
+    }
+    q.addEventListener("input",()=>{ cursor=0; paint(); });
+    q.addEventListener("keydown",e=>{
+      if(e.isComposing||e.keyCode===229) return;
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+        e.preventDefault(); cursor+=e.key==="ArrowDown"?1:-1; paint();
+      }else if(e.key==="Enter"&&shown[cursor]){
+        e.preventDefault(); toggleTagFilter(shown[cursor][0]); paint();
+      }
+    });
+    paint(); q.focus();
+  });
 }
 function peerProblems(){
   return [...new Set([...discoveryProblems,
@@ -1662,6 +1713,7 @@ function openTemplateCreate(initialKey){
     sel.addEventListener("change",()=>{
       current=templates.find(x=>x.key===sel.value)||templates[0]; paint();
     });
+    submitOnCtrlEnter(m,()=>{ const c=$("template-create"); if(c&&!c.disabled) c.click(); });
     paint();
   });
 }
@@ -1894,9 +1946,7 @@ function openTemplateEditor(source,origin){
       del.id="template-editor-delete"; foot.append(del);
     }
     foot.append(saveBtn); m.append(foot);
-    m.addEventListener("keydown",e=>{
-      if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!e.isComposing){ e.preventDefault(); save(); }
-    });
+    submitOnCtrlEnter(m,save);
     renderRows(); renderAnchors(); nameInput.focus(); nameInput.select();
   });
 }
@@ -1936,6 +1986,7 @@ function openTemplateText(text,ownId,back){
       });
       del.id="template-delete"; a.append(del);
     }
+    submitOnCtrlEnter(m,()=>save.click());
     m.append(a); ta.focus();
   });
 }
@@ -2521,9 +2572,7 @@ function openImport(mode){
       }catch(e){ fileName.textContent="ファイルを読めませんでした"; }
       update(); ta.focus();
     });
-    m.addEventListener("keydown",e=>{
-      if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){ e.preventDefault(); run(); }
-    });
+    submitOnCtrlEnter(m,run);
     update(); ta.focus();
   });
 }
@@ -2558,14 +2607,35 @@ $("theme-btn").addEventListener("click",()=>{
 });
 $("search").addEventListener("input",e=>{ query=e.target.value.trim(); renderNav(); renderHead(); renderList(); renderDetail(); });
 document.addEventListener("keydown",e=>{
-  const tag=(document.activeElement||{}).tagName;
-  const typing=["INPUT","TEXTAREA","SELECT"].includes(tag);
-  if(e.key==="Escape"){ if($("overlay")) closeModal(); else if(typing) document.activeElement.blur(); return; }
+  const active=document.activeElement||{};
+  const typing=["INPUT","TEXTAREA","SELECT"].includes(active.tagName)||active.isContentEditable;
+  if(e.isComposing) return;   /* 変換中はどこでも触らない */
+  const imeKey=e.keyCode===229;   /* 日本語入力に取られた最初のキー。入力・ダイアログの中では無効 */
+  if(imeKey&&(typing||$("overlay"))) return;
+  if(e.key==="Escape"&&!imeKey){
+    if($("overlay")) closeModal();
+    else if(typing) document.activeElement.blur();
+    else if(query){ query=""; $("search").value=""; render(); }
+    else if(tagFilter.length){ clearTagFilter(); render(); }
+    return; }
   if(typing||e.metaKey||e.ctrlKey||e.altKey||$("overlay")) return;
   const i=visible.findIndex(x=>keyOf(x)===selected);
-  if(e.key==="n"||e.key==="N"){ e.preventDefault(); openNew(); }
-  else if((e.key==="r"||e.key==="R")&&directReports(ME).length){ e.preventDefault(); openNewRequest(); }
-  else if(e.key==="/"){ e.preventDefault(); $("search").focus(); }
+  /* ASCIIが届けばそれが正（配列変更を壊さない）。Process・かな等なら物理キーで補う。 */
+  const ascii=e.key.length===1&&e.key>=" "&&e.key<="~";
+  const ch=ascii ? (/^[a-z]$/i.test(e.key)?e.key.toLowerCase():"")
+    : (/^Key[A-Z]$/.test(e.code||"")?e.code.slice(3).toLowerCase():"");
+  /* SlashはJIS・USとも / のキー。Shift付き（?）は拾わない。 */
+  const slash=e.key==="/"||(!ascii&&!e.shiftKey&&(e.code==="Slash"||e.code==="NumpadDivide"));
+  if(imeKey&&!ch&&!slash) return;   /* IME経由でEsc・矢印・Enter・Spaceを横取りしない */
+  const viewKey=!e.shiftKey&&ch ? VIEWS.find(v=>v[3]===ch) : null;
+  if(e.shiftKey&&ch==="r"&&directReports(ME).length){
+    e.preventDefault(); openNewRequest(); }   /* RはRequests表示。依頼の新規記録はShift+R */
+  else if(viewKey){ e.preventDefault(); selectView(viewKey[0]); }
+  else if(ch==="n"){ e.preventDefault(); openNew(); }
+  else if(ch==="f"){ e.preventDefault(); openTagPicker(); }
+  else if(ch==="k"){ e.preventDefault(); openTemplateCreate(); }   /* 型。Tは今日 */
+  else if(ch==="s"){ const s=$("scope-select"); if(s){ e.preventDefault(); s.focus(); } }
+  else if(slash){ e.preventDefault(); $("search").focus(); }
   else if(e.key==="ArrowDown"||e.key==="ArrowUp"){
     e.preventDefault();
     const n=visible[Math.max(0,Math.min(visible.length-1,i+(e.key==="ArrowDown"?1:-1)))];
@@ -2573,9 +2643,9 @@ document.addEventListener("keydown",e=>{
       const r=document.querySelector('.row[data-key="'+CSS.escape(selected)+'"]');
       if(r) r.scrollIntoView({block:"nearest"}); }
   }
-  else if(e.key===" "){ const x=visible[i];
+  else if(e.key===" "&&active.tagName!=="BUTTON"){ const x=visible[i];
     if(x&&x.kind==="task"&&x.owner===ME){ e.preventDefault(); toggleDone(x.t); } }
-  else if(e.key==="e"||e.key==="E"||e.key==="Enter"){
+  else if(ch==="e"||(e.key==="Enter"&&active.tagName!=="BUTTON")){
     const t=$("d-title")||$("a-next"); if(t){ e.preventDefault(); t.focus(); t.select&&t.select(); } }
 });
 /* 未接続の間だけ、フォルダのドラッグ＆ドロップでつなげる（正規のgetAsFileSystemHandle） */
