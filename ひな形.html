@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Task Folder - ひな形</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22n%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2326324d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230b1020%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url(%23n)%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%228%22%20r%3D%221.2%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2230%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.5%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2230%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M20%2044L53%2011M44%2044L11%2011%22%20stroke%3D%22%2320d96b%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22%2F%3E%3Cpath%20d%3D%22M20%2044L53%2011M44%2044L11%2011%22%20stroke%3D%22%234dff8a%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M20%2044L53%2011M44%2044L11%2011%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M10%2054L19%2045M54%2054L45%2045%22%20stroke%3D%22%23c7cedb%22%20stroke-width%3D%227%22%2F%3E%3Cpath%20d%3D%22M13%2051L16%2048M51%2051L48%2048%22%20stroke%3D%22%23596579%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2227.5%22%20r%3D%223%22%20fill%3D%22%23eaffef%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2248%22%20r%3D%221.3%22%20fill%3D%22%23ff453a%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2248%22%20r%3D%221.3%22%20fill%3D%22%23ff453a%22%2F%3E%3C%2Fsvg%3E">
-<script type="application/json" id="app-data">{"schema":3,"kind":"person","id":"","name":"担当者","title":"","unit":"","managerId":"","initialized":false,"configured":false,"revision":"initial-person-template","updatedAt":"","tasks":[],"requests":[],"accepted":[],"templates":[]}</script>
+<script type="application/json" id="app-data">{"schema":3,"kind":"person","id":"","name":"担当者","title":"","unit":"","managerId":"","initialized":false,"configured":false,"revision":"initial-person-template","updatedAt":"","tasks":[],"templates":[]}</script>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -20,7 +20,7 @@
  --red:#d70015;--red-bg:rgba(255,59,48,.1);--amber:#9a5b00;--amber-bg:rgba(255,149,0,.14);--green:#248a3d;
  --shadow:0 24px 70px rgba(0,0,0,.22),0 2px 10px rgba(0,0,0,.1);
  --wall:radial-gradient(720px 520px at 8% -6%,rgba(90,150,255,.34),transparent 62%),radial-gradient(640px 520px at 102% 108%,rgba(255,150,180,.24),transparent 62%),radial-gradient(560px 440px at 78% -10%,rgba(120,220,210,.2),transparent 60%),linear-gradient(140deg,#e7edf5,#f5f5f7 46%,#f2eaf0);
- --v-inbox:#3634a3;--v-today:#0060c9;--v-week:#d70015;--v-waiting:#00707d;--v-alert:#c25100;--v-undated:#00707d;--v-all:#1d1d1f;--v-done:#248a3d;
+ --v-today:#0060c9;--v-week:#d70015;--v-waiting:#00707d;--v-alert:#c25100;--v-undated:#00707d;--v-all:#1d1d1f;--v-done:#248a3d;
  --t0:#0040c9;--t1:#1d7a38;--t2:#9a5b00;--t3:#5e35b8;--t4:#55555a;
  --ring:rgba(0,113,227,.5)
 }
@@ -36,7 +36,7 @@
  --red:#ff6961;--red-bg:rgba(255,69,58,.16);--amber:#ffb340;--amber-bg:rgba(255,159,10,.16);--green:#30d158;
  --shadow:0 24px 70px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.4);
  --wall:radial-gradient(720px 520px at 8% -6%,rgba(30,80,190,.5),transparent 62%),radial-gradient(640px 520px at 102% 108%,rgba(150,50,110,.36),transparent 62%),radial-gradient(560px 440px at 78% -10%,rgba(10,110,120,.32),transparent 60%),linear-gradient(140deg,#171b26,#1b1b1f 46%,#221922);
- --v-inbox:#7d7aff;--v-today:#409cff;--v-week:#ff6961;--v-waiting:#40c8e0;--v-alert:#ffb340;--v-undated:#40c8e0;--v-all:#f5f5f7;--v-done:#30d158;
+ --v-today:#409cff;--v-week:#ff6961;--v-waiting:#40c8e0;--v-alert:#ffb340;--v-undated:#40c8e0;--v-all:#f5f5f7;--v-done:#30d158;
  --t0:#64b5ff;--t1:#4ade80;--t2:#ffb340;--t3:#da8fff;--t4:#c7c7cc;
  --ring:rgba(10,132,255,.6)
 }
@@ -53,7 +53,7 @@
  --red:#ff6961;--red-bg:rgba(255,69,58,.16);--amber:#ffb340;--amber-bg:rgba(255,159,10,.16);--green:#30d158;
  --shadow:0 24px 70px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.4);
  --wall:radial-gradient(720px 520px at 8% -6%,rgba(30,80,190,.5),transparent 62%),radial-gradient(640px 520px at 102% 108%,rgba(150,50,110,.36),transparent 62%),radial-gradient(560px 440px at 78% -10%,rgba(10,110,120,.32),transparent 60%),linear-gradient(140deg,#171b26,#1b1b1f 46%,#221922);
- --v-inbox:#7d7aff;--v-today:#409cff;--v-week:#ff6961;--v-waiting:#40c8e0;--v-alert:#ffb340;--v-undated:#40c8e0;--v-all:#f5f5f7;--v-done:#30d158;
+ --v-today:#409cff;--v-week:#ff6961;--v-waiting:#40c8e0;--v-alert:#ffb340;--v-undated:#40c8e0;--v-all:#f5f5f7;--v-done:#30d158;
  --t0:#64b5ff;--t1:#4ade80;--t2:#ffb340;--t3:#da8fff;--t4:#c7c7cc;
  --ring:rgba(10,132,255,.6)
 }
@@ -82,14 +82,12 @@ svg.icn{display:block;flex:none}
 .item:hover{background:var(--hover)}
 .item.on{background:var(--fill2);font-weight:600}
 .item .disc{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;box-shadow:inset 0 .5px 0 rgba(255,255,255,.35)}
-.disc.inbox{background:linear-gradient(180deg,#6d6ae0,#5856d6)}
 .disc.today{background:linear-gradient(180deg,#2e9bff,#007aff)}
 .disc.week{background:linear-gradient(180deg,#ff6259,#ff3b30)}
 .disc.waiting{background:linear-gradient(180deg,#4cc3d9,#24a3b8)}
 .disc.alert{background:linear-gradient(180deg,#ffab2e,#ff9500)}
 .disc.undated{background:linear-gradient(180deg,#4cc3d9,#24a3b8)}
 .disc.all{background:linear-gradient(180deg,#7c7c80,#636366)}
-.disc.sent{background:linear-gradient(180deg,#c98ae0,#9a58bd)}
 .disc.done{background:linear-gradient(180deg,#43d16c,#2fbf53)}
 .item .n{margin-left:auto;font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums}
 .item .key{margin-left:auto;padding:0 5px;font-size:10px;line-height:16px;color:var(--text3)}
@@ -130,8 +128,8 @@ kbd{background:var(--fill);border:0;border-radius:5px;padding:1px 6px;font-size:
 .banner button{margin-left:auto;border:0;background:transparent;color:inherit;font-size:17px;line-height:1;padding:2px 4px}
 .head{padding:30px 36px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .head h1{font-size:35px;font-weight:700;letter-spacing:-.022em;margin:0;line-height:1.15}
-.head h1.v-inbox{color:var(--v-inbox)}.head h1.v-today{color:var(--v-today)}.head h1.v-week{color:var(--v-week)}
-.head h1.v-waiting{color:var(--v-waiting)}.head h1.v-alert{color:var(--v-alert)}.head h1.v-undated{color:var(--v-undated)}.head h1.v-all{color:var(--v-all)}.head h1.v-done{color:var(--v-done)}.head h1.v-sent{color:var(--v-inbox)}
+.head h1.v-today{color:var(--v-today)}.head h1.v-week{color:var(--v-week)}
+.head h1.v-waiting{color:var(--v-waiting)}.head h1.v-alert{color:var(--v-alert)}.head h1.v-undated{color:var(--v-undated)}.head h1.v-all{color:var(--v-all)}.head h1.v-done{color:var(--v-done)}
 .head .date{color:var(--text2);font-size:13.5px;font-weight:500}
 .head .summary{margin-left:auto;font-size:12.5px;color:var(--text2);text-align:right;font-variant-numeric:tabular-nums}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:18px 36px 4px}
@@ -143,7 +141,7 @@ kbd{background:var(--fill);border:0;border-radius:5px;padding:1px 6px;font-size:
 .group{margin:24px 8px 4px;font-size:15px;font-weight:700;letter-spacing:-.01em}
 .group.late{color:var(--red)}
 .row{display:flex;align-items:center;gap:12px;border-radius:12px;padding:11px 10px;cursor:pointer;position:relative;transition:background .13s,opacity .24s ease}
-.row::after{content:"";position:absolute;left:63px;right:10px;bottom:0;height:.5px;background:var(--sep2)}
+.row::after{content:"";position:absolute;left:184px;right:10px;bottom:0;height:.5px;background:var(--sep2)}
 .row:last-child::after,.row.sel::after{display:none}
 .row:hover{background:var(--hover)}
 .row.sel{background:var(--accent-soft)}
@@ -157,18 +155,23 @@ kbd{background:var(--fill);border:0;border-radius:5px;padding:1px 6px;font-size:
 .sub{font-size:12.5px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub .reason{color:var(--red);font-weight:600}
 /* 要確認の理由は小さい赤字だと読みにくいので、琥珀の地に濃い太字の札にする。
-   依頼行の「未確認」は今のまま。理由の末尾の全角空白が札の右の余白になる。 */
+   理由の末尾の全角空白が札の右の余白になる。 */
 .row[data-key^="task:"] .sub .reason{background:#ffe0b0;color:#3a2400;font-weight:700;border-radius:7px;padding:2px 0 2px 7px;margin-right:2px}
 .tag{font-size:11.5px;border-radius:980px;padding:2.5px 10px;white-space:nowrap;font-weight:600}
 .c0{background:rgba(0,122,255,.13);color:var(--t0)}.c1{background:rgba(52,199,89,.15);color:var(--t1)}
 .c2{background:rgba(255,149,0,.16);color:var(--t2)}.c3{background:rgba(175,82,222,.14);color:var(--t3)}
 .c4{background:var(--fill);color:var(--t4)}
-.due{margin-left:auto;text-align:right;flex:none;width:94px}
-.due.undated{width:140px;white-space:nowrap}
-.due b{display:block;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
-.due span{font-size:11.5px;color:var(--text2)}
-.due.late b{color:var(--red)}
+.rowlead{width:27px;flex:none;display:grid;place-items:center}
+.due{flex:none;width:116px;white-space:nowrap}
+.due b{display:block;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.35}
+.due span{display:block;font-size:11.5px;color:var(--text2);line-height:1.35;font-variant-numeric:tabular-nums}
+.due.undated b{color:var(--text2);font-weight:500}
+.due.late b,.due .late-note{color:var(--red)}
+.due .late-note{font-weight:700}
+.due .soon{color:var(--accent);font-weight:700}
+.sub .next{color:var(--text);font-weight:600}
 .done-row .ttl{color:var(--text2);text-decoration:line-through}
+.done-row .due b{color:var(--text2);font-weight:500}
 .row.lingering-done{opacity:.6}
 .row.lingering-done.leaving{opacity:0}
 .empty{padding:64px 30px;text-align:center;color:var(--text2);font-size:15px;line-height:1.9}
@@ -276,13 +279,13 @@ button.tag.picked{box-shadow:inset 0 0 0 1.6px currentColor}
 .suggest .n{margin-left:auto;font-size:12px;color:var(--text2)}
 .rochips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 0}
 @media(max-width:1300px){.detail{width:332px}.side{width:222px}.top{padding:8px 14px}.btn{padding:7px 12px}.head,.cards{padding-left:26px;padding-right:26px}.filterbar{margin-left:26px;margin-right:26px}.list{padding-left:18px;padding-right:18px}.keys{padding-left:26px;padding-right:26px}}
-@media(max-width:1050px){.detail{width:316px}.side{width:208px}.cards{grid-template-columns:repeat(2,1fr)}.head,.cards{padding-left:24px;padding-right:24px}.list{padding-left:16px;padding-right:16px}}
+@media(max-width:1050px){.row{gap:9px}.rowtags{max-width:28%}.detail{width:316px}.side{width:208px}.cards{grid-template-columns:repeat(2,1fr)}.head,.cards{padding-left:24px;padding-right:24px}.list{padding-left:16px;padding-right:16px}}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
  .btn:active,.check:active{transform:none}
 }
 @media print{
- .side,.top,.keys,.detail,.banner,.btn,.modeseg,.filterbar .chip button{display:none!important}
+ .side,.top,.keys,.detail,.banner,.btn,.modeseg,.overlay,.filterbar .chip button{display:none!important}
  .app{height:auto;overflow:visible}.main{display:block;background:#fff}
  .list{overflow:visible;padding:10px 0}.head,.cards{padding-left:0;padding-right:0}
  body{background:#fff;color:#000}.row{break-inside:avoid}.head h1{color:#000!important}
@@ -403,6 +406,28 @@ button.tag.picked{box-shadow:inset 0 0 0 1.6px currentColor}
 .connectpath code{background:var(--bg);border:.5px solid var(--sep);border-radius:9px;padding:7px 11px;font-size:12.5px;word-break:break-all;user-select:all}
 body.dragging .connectguide{outline:2px dashed var(--accent);outline-offset:3px}
 
+/* 更新の引き継ぎ。新しい画面で古い中身を見てから決める */
+.carryover-preview{margin:16px 0 12px;border:.5px solid var(--sep);border-radius:16px;background:var(--bg);overflow:hidden}
+.carryover-head{display:flex;align-items:baseline;gap:12px;padding:13px 15px 4px}
+.carryover-head b{font-size:15px}
+.carryover-head span{margin-left:auto;color:var(--text2);font-size:12px;white-space:nowrap}
+.carryover-counts{padding:2px 15px 11px;color:var(--text2);font-size:12.5px}
+.carryover-tasks{border-top:.5px solid var(--sep)}
+.carryover-task{display:flex;gap:14px;align-items:baseline;padding:9px 15px;border-top:.5px solid var(--sep);font-size:13.5px}
+.carryover-task:first-child{border-top:0}
+.carryover-title{flex:1;min-width:0;overflow-wrap:anywhere}
+.carryover-due{color:var(--text2);font-size:12px;white-space:nowrap}
+.carryover-empty{padding:13px 15px;color:var(--text2);font-size:13px}
+.carryover-preview .note{padding:8px 15px 12px}
+
+.toolslist{display:grid;gap:4px;margin-top:14px}
+.toolbtn{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--text);border-radius:11px;padding:11px 12px;text-align:left;font-size:14px;font-weight:600}
+.toolbtn:hover,.toolbtn:focus-visible{background:var(--hover)}
+.toolbtn svg{color:var(--accent)}
+
+.date-weekday{font-size:11.5px;color:var(--text2);margin:4px 2px 0;font-variant-numeric:tabular-nums}
+.date-weekday:empty{display:none}
+
 .whoname{font-size:14.5px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .detail .field input#d-title{font-size:17px;font-weight:700}
 </style>
@@ -420,10 +445,7 @@ body.dragging .connectguide{outline:2px dashed var(--accent);outline-offset:3px}
     <div class="navlabel">道具</div>
     <div class="sideactions">
       <button id="template-btn" type="button">型から作る<kbd>K</kbd></button>
-      <button id="import-btn" type="button">まとめて取り込む</button>
-      <button id="csv-btn" type="button">CSVを書き出す</button>
-      <button id="print-btn" type="button">印刷</button>
-      <button id="theme-btn" type="button">外観：自動</button>
+      <button id="tools-btn" type="button">その他の道具</button>
     </div>
    </div>
     <div class="foot" id="save-foot"></div>
@@ -432,7 +454,7 @@ body.dragging .connectguide{outline:2px dashed var(--accent);outline-offset:3px}
     <div class="top">
       <div class="search"><svg class="icn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="search" type="search" placeholder="タスクを検索" autocomplete="off"><kbd>/</kbd></div>
       <button class="btn" id="connect-btn" type="button">フォルダを選ぶ</button>
-      <button class="btn" id="request-btn" type="button" style="display:none">直属へ依頼<kbd>⇧R</kbd></button><button class="btn primary" id="new-btn" type="button">＋ 新しいタスク<kbd>N</kbd></button>
+      <button class="btn primary" id="new-btn" type="button">＋ 新しいタスク<kbd>N</kbd></button>
     </div>
     <div id="banner"></div>
     <div class="head"><h1 id="view-title"></h1><div class="date" id="today-label"></div><div class="summary" id="summary"></div></div>
@@ -516,19 +538,18 @@ function connectGuide(){
   return box;
 }
 const ICONS = {
-  inbox:'<path d="M3 13.5h4.8l1.7 2.6h4l1.7-2.6H21"/><path d="M5.6 5.5h12.8a1.6 1.6 0 0 1 1.5 1.2l1.4 6.8v3.7a2 2 0 0 1-2 2H4.7a2 2 0 0 1-2-2v-3.7l1.4-6.8a1.6 1.6 0 0 1 1.5-1.2z"/>',
   today:'<rect x="4" y="6" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8 4v4M16 4v4"/><circle cx="12" cy="15.4" r="1.7" fill="currentColor" stroke="none"/>',
   week:'<rect x="4" y="6" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8 4v4M16 4v4"/><g fill="currentColor" stroke="none"><circle cx="8.4" cy="14" r="1.15"/><circle cx="12" cy="14" r="1.15"/><circle cx="15.6" cy="14" r="1.15"/><circle cx="8.4" cy="17.4" r="1.15"/><circle cx="12" cy="17.4" r="1.15"/></g>',
   alert:'<path d="M5.5 21V4"/><path d="M5.5 5h11.5l-2.6 3.5 2.6 3.5H5.5"/>',
   undated:'<rect x="4" y="6" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8 4v4M16 4v4M9 15.4h6"/>',
   all:'<path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/><g fill="currentColor" stroke="none"><circle cx="5" cy="6.5" r="1.35"/><circle cx="5" cy="12" r="1.35"/><circle cx="5" cy="17.5" r="1.35"/></g>',
-  sent:'<path d="M12 15V4.2M8.2 7.6L12 3.8l3.8 3.8"/><path d="M5 12.5V19a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-6.5"/>',
   done:'<path d="M4.5 12.5l5 5L19.5 6.5"/>',
   empty:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>',
   share:'<path d="M12 15V4.2M8.2 7.6L12 3.8l3.8 3.8"/><path d="M5 12.5V19a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-6.5"/>',
   import:'<path d="M12 4v10.8M8.2 11L12 14.8l3.8-3.8"/><path d="M5 15.5V19a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-3.5"/>',
   print:'<path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 13.5h10V20H7z"/>',
   template:'<path d="M12 3.5l8 4.2-8 4.2-8-4.2z"/><path d="M4.6 12.2L12 16l7.4-3.8M4.6 16.4L12 20.2l7.4-3.8"/>',
+  tools:'<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g>',
   appearance:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>'
 };
 function svgIcon(name,size){
@@ -542,7 +563,7 @@ let themeMode = storeGet("task-folder-theme") || "auto";
 function applyTheme(){
   if(themeMode==="auto") document.documentElement.removeAttribute("data-theme");
   else document.documentElement.setAttribute("data-theme",themeMode);
-  const b=$("theme-btn");
+  const b=$("theme-btn"); if(!b) return;
   b.textContent="外観："+({auto:"自動",light:"ライト",dark:"ダーク"})[themeMode];
   b.prepend(svgIcon("appearance",17));
 }
@@ -583,7 +604,7 @@ function parseData(html,filename){
   const m=String(html).match(/<script[^>]*id="app-data"[^>]*>([\s\S]*?)<\/script>/i);
   if(!m) throw new Error("台帳のデータが見つかりません");
   const d=JSON.parse(m[1]);
-  if(!d || typeof d!=="object" || !Array.isArray(d.tasks) || !Array.isArray(d.requests))
+  if(!d || typeof d!=="object" || !Array.isArray(d.tasks))
     throw new Error("データの形が違います");
   if(d.kind!=="person") throw new Error("階層版の人のファイルではありません");
   d.id=String(d.id||"");
@@ -594,7 +615,7 @@ function parseData(html,filename){
   d.name=String(d.name||"担当者");
   d.title=String(d.title||""); d.unit=String(d.unit||"");
   d.managerId=String(d.managerId||""); d.configured=!!d.configured;
-  d.accepted = Array.isArray(d.accepted) ? d.accepted : [];
+  /* 古い requests / accepted は、画面に出さなくても中身を消さない */
   d.templates = (Array.isArray(d.templates)?d.templates:[])
     .filter(x=>x&&typeof x.text==="string").map(x=>({id:String(x.id||""),text:x.text}));
   d.alerts=cleanAlerts(d.alerts);
@@ -626,8 +647,8 @@ let listLimit=200, listLimitContext="", ownSig="";
 let lastImport=null;
 let pinnedFlow=null;   /* 線から選んだ完了段階を、その絞り込みの間だけ一覧にも出す */
 const lingeringDone=new Map();   /* 完了済みだが、今の一覧に10秒だけ残す表示状態 */
-/* 4つ目は表示切替の1文字キー。Inbox / Requests / Today / Week / Check / Undated / All / Done。 */
-const VIEWS=[["inbox","受信箱","inbox","i"],["sent","未確認の依頼","sent","r"],["today","今日","today","t"],["week","今週","week","w"],["alert","要確認","alert","c"],["undated","期限なし","undated","u"],["all","すべて","all","a"],["done","完了","done","d"]];
+/* 4つ目は表示切替の1文字キー。Today / Week / Check / Undated / All / Done。 */
+const VIEWS=[["today","今日","today","t"],["week","今週","week","w"],["alert","要確認","alert","c"],["undated","期限なし","undated","u"],["all","すべて","all","a"],["done","完了","done","d"]];
 
 function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)); }
 function nowIso(){ return new Date().toISOString(); }
@@ -638,7 +659,27 @@ function dateStr(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.ge
 function todayStr(){ return dateStr(new Date()); }
 function addDays(s,n){ const d=new Date(s+"T12:00:00"); d.setDate(d.getDate()+n); return dateStr(d); }
 function daysBetween(a,b){ return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000); }
-function fmtDate(s){ if(!s)return "期限なし"; const p=s.split("-"); return Number(p[1])+"/"+Number(p[2]); }
+function fmtDate(s){ return fmtDue(s); }
+/* 一覧は期限順なので、期限は件名より先に置く。年が違う時だけ年も出す。 */
+function fmtDue(s){
+  if(!s) return "期限なし";
+  const d=new Date(s+"T12:00:00"), p=s.split("-");
+  const base=(d.getFullYear()!==new Date().getFullYear()?p[0]+"/":"")+Number(p[1])+"/"+Number(p[2]);
+  return base+"("+"日月火水木金土"[d.getDay()]+")";
+}
+/* 一覧の要確認理由は、左の期限欄で分かることを繰り返さない短い形。判定は reasons() のまま。 */
+function rowReasons(t){
+  const undatedView=!query&&view==="undated"&&!tagFilter.length;
+  return reasons(t).flatMap(r=>{
+    let m;
+    if(/^期限を\d+日超過$/.test(r)) return []; /* 何日超過かは期限欄に出す */
+    if(m=r.match(/^期限なしで(\d+)日$/)) return undatedView?[]:[m[1]+"日経過"];
+    if(r==="今日が期限で未着手"||/^期限まで\d+日で未着手$/.test(r)) return ["未着手"];
+    if(m=r.match(/^期限が近いのに(\d+)日未更新$/)) return ["未更新"+m[1]+"日"];
+    if(r==="期限が近いのに次の一手が空欄") return ["次の一手なし"];
+    return [r.replace(/^返事待ち (\d+日)$/,"返事待ち$1")];
+  });
+}
 function fmtTime(iso){ if(!iso)return "—"; const d=new Date(iso); if(isNaN(d))return iso;
   return d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes()); }
 function dateOfIso(iso){ const d=new Date(iso); return isNaN(d)?todayStr():dateStr(d); }
@@ -688,7 +729,7 @@ function descendants(id,map){
   return out;
 }
 /* 集計カードでは一本道を畳む。課長→課長補佐1人→係長4人なら、課長には4係が見える。
-   指示できる相手はあくまで直属だけで、これは見せ方だけの話。 */
+   これは見せ方だけの話で、書くのは本人だけ。 */
 function effectiveChildren(id,map){
   map=map||parentMap();
   let children=directReports(id,map);
@@ -699,8 +740,6 @@ function effectiveChildren(id,map){
   }
   return children;
 }
-function canRequest(id){ return directReports(ME).includes(id); }
-
 /* ---------- 中身の集め方。書くのは自分のファイルだけ ---------- */
 function tasksOf(id){ const d=personData(id); return d ? d.tasks.map(t=>({kind:"task",owner:id,t})) : []; }
 function myTasks(){ return tasksOf(ME); }
@@ -713,17 +752,6 @@ function ownersForScope(){
   return [ME];
 }
 function scopedTasks(){ return ownersForScope().flatMap(tasksOf); }
-function pendingIncoming(){
-  const map=parentMap(), mgr=map.get(ME), d=mgr?personData(mgr):null;
-  if(!d) return [];
-  return d.requests.filter(r=>r.assignee===ME && !data.accepted.includes(r.id))
-                   .map(r=>({kind:"req",owner:mgr,t:r}));
-}
-function pendingOutgoing(){
-  return data.requests.filter(r=>canRequest(r.assignee))
-    .filter(r=>{ const d=personData(r.assignee); return !(d&&d.accepted.includes(r.id)); })
-    .map(r=>({kind:"req",owner:ME,t:r}));
-}
 /* 数か月先の仕事は静かに寝かせ、期限が近づいてから拾う。
    日数は自分の設定（data.alerts）。空欄（null）の条件は出さず、期限切れだけはいつも出す。 */
 function reasons(t){
@@ -765,12 +793,12 @@ function inView(t,v){
   if(v==="week") return !!t.due && t.due<=addDays(today,6);
   return true;
 }
-function tagsOf(x){ return x.kind==="req" ? cleanTags([x.t.tag]) : (x.t.tags||[]); }
+function tagsOf(x){ return x.t.tags||[]; }
 function matches(x){
   if(!query) return true;
   const t=x.t;
-  const hay=[t.title,...tagsOf(x),...tagsOf(x).map(s=>"#"+s),t.nextAction,t.status,nameOf(x.owner),
-             x.kind==="req"?nameOf(t.assignee):""].join("\n").toLowerCase();
+  const hay=[t.title,...tagsOf(x),...tagsOf(x).map(s=>"#"+s),t.nextAction,t.status,nameOf(x.owner)]
+    .join("\n").toLowerCase();
   return hay.includes(query.toLowerCase());
 }
 function sortItems(list){
@@ -798,7 +826,7 @@ function syncLingeringDone(){
 }
 function holdDone(t,previousStatus){
   clearLingeringDone(t.id);
-  if(view==="done"||view==="inbox"||view==="sent") return;
+  if(query||view==="done") return; /* 検索では完了も残るので、消えて戻る演出をしない */
   const entry={context:listContext(),previousStatus,leaving:false,timer:null,fadeTimer:null};
   lingeringDone.set(t.id,entry);
   entry.timer=setTimeout(()=>{
@@ -815,48 +843,34 @@ function holdDone(t,previousStatus){
 
 /* ---------- タグ。台帳の索引 ---------- */
 function tagClass(name){ let h=0; for(const c of String(name||"")) h=(h*31+c.charCodeAt(0))>>>0; return "c"+(h%5); }
-function allTags(){
+function tagCounts(list){
   const m=new Map();
-  for(const x of scopedTasks()) if(x.t.status!=="完了")
+  for(const x of list) if(x.t.status!=="完了")
     for(const n of (x.t.tags||[])) m.set(n,(m.get(n)||0)+1);
   return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ja"));
 }
+function allTags(){ return tagCounts(scopedTasks()); }
 function hasTag(x,name){ return tagsOf(x).some(s=>s.toLowerCase()===String(name).toLowerCase()); }
 function tagPicked(name){ return tagFilter.some(s=>s.toLowerCase()===String(name).toLowerCase()); }
 function toggleTagFilter(name){
-  tagFilter = tagPicked(name) ? tagFilter.filter(s=>s.toLowerCase()!==String(name).toLowerCase()) : tagFilter.concat(name);
+  const wasSearching=!!query; clearSearch();
+  tagFilter = wasSearching ? [name]
+    : tagPicked(name) ? tagFilter.filter(s=>s.toLowerCase()!==String(name).toLowerCase()) : tagFilter.concat(name);
   if(!tagFilter.length) tagMode="all";
   view="all";   /* 表示とタグは排他。タグでは期限や要確認の条件を重ねない */
   render();
 }
 function clearTagFilter(){ tagFilter=[]; tagMode="all"; view="all"; }
+function clearSearch(){ query=""; const i=$("search"); if(i) i.value=""; }
 function matchesTagFilter(x){
   if(!tagFilter.length) return true;
   return tagMode==="any" ? tagFilter.some(n=>hasTag(x,n)) : tagFilter.every(n=>hasTag(x,n));
 }
-/* 上部の件数は全件ではなく、今の見る範囲・表示・タグ・検索の中だけ。
-   依頼は、出す人か受ける人が見る範囲にいればその範囲のものとして数える。 */
-function requestInScope(x){
-  const owners=ownersForScope();
-  return owners.includes(x.owner)||owners.includes(x.t.assignee);
-}
-function requestInView(t,v){
-  const today=todayStr();
-  if(v==="all") return true;
-  if(v==="today") return !!t.due && t.due<=today;
-  if(v==="week") return !!t.due && t.due<=addDays(today,6);
-  if(v==="alert"){ const a=data.alerts;
-    if(!t.due) return a.noDue!==null&&daysBetween(dateOfIso(t.createdAt),today)>=a.noDue;
-    const until=daysBetween(today,t.due);
-    return until<0||(a.unstarted!==null&&until<=a.unstarted); }
-  return false;
-}
-function inCurrentCondition(x,cat){
-  if(!matches(x)||!matchesTagFilter(x)) return false;
-  if(tagFilter.length) return cat==="task" ? x.t.status!=="完了" : true;
-  if(view==="inbox") return cat==="inbox";
-  if(view==="sent") return cat==="sent";
-  return cat==="task" ? inView(x.t,view) : requestInView(x.t,view);
+/* 上部の件数は全件ではなく、今の見る範囲・表示・タグ・検索の中だけ。 */
+function inCurrentCondition(x){
+  if(query) return matches(x); /* 検索は今の見る範囲の中で、分類とタグを越える */
+  if(!matchesTagFilter(x)) return false;
+  return tagFilter.length ? x.t.status!=="完了" : inView(x.t,view);
 }
 function pruneTagFilter(tags){
   const alive=new Map(tags.map(([n])=>[n.toLowerCase(),n]));
@@ -872,7 +886,7 @@ function pruneTagFilter(tags){
   if(!tagFilter.length) tagMode="all";
 }
 function tagChip(name){
-  const on=tagPicked(name);
+  const on=!query&&tagPicked(name);
   const b=el("button","tag "+tagClass(name)+(on?" picked":""),"#"+name); b.type="button";
   b.setAttribute("aria-pressed",String(on));
   b.title=on?"タグ「"+name+"」を絞り込みから外す":"タグ「"+name+"」で絞る";
@@ -954,8 +968,8 @@ function tagEditor(initial,onChange){
 
 /* ---------- 描画 ---------- */
 function render(keepDetail){
-  syncLingeringDone(); pruneTagFilter(allTags());
-  renderSide(); renderNav(); renderTags(); renderHead(); renderList(); renderFoot();
+  syncLingeringDone(); renderSide(); pruneTagFilter(allTags());
+  renderNav(); renderTags(); renderHead(); renderList(); renderFoot();
   if(!keepDetail) renderDetail();
 }
 function renderSide(){
@@ -965,9 +979,10 @@ function renderSide(){
   box.append(row);
   if(data.unit) box.append(el("small","",data.unit));
   const sb=$("scope-box"); sb.textContent="";
+  const direct=directReports(ME), desc=descendants(ME);
+  if(!desc.length){ scope="me"; return; } /* 部下がいなければ「自分」だけの選択肢を出さない */
   const scopeLabel=el("small","","見る範囲"); scopeLabel.append(el("kbd","","S")); sb.append(scopeLabel);
   const sc=document.createElement("select"); sc.id="scope-select"; sc.setAttribute("aria-label","見る範囲");
-  const direct=directReports(ME), desc=descendants(ME);
   const opts=[["me","自分"]];
   if(direct.length) opts.push(["direct","直属"],["subtree","配下全部（"+desc.length+"人）"]);
   for(const id of effectiveChildren(ME)) opts.push(["branch:"+id,nameOf(id)+"の配下"]);
@@ -999,7 +1014,6 @@ function renderSide(){
     });
     sb.append(search,dl);
   }
-  const rb=$("request-btn"); if(rb) rb.style.display=direct.length?"":"none";
 }
 function openProfile(first){
   modal(m=>{
@@ -1029,6 +1043,9 @@ function openProfile(first){
         m.append(row);
       }
       m.append(el("div","note","期限切れはいつも出ます。空欄にした条件は出ません。"));
+      m.append(el("h3","alerthead","データ"));
+      const ex=btn("データを書き出す","btn",exportData); ex.id="export-data-btn"; m.append(ex);
+      m.append(el("div","note","タスクや型など、このファイルの中身をそのまま保存します。"));
     }
     const a=el("div","actions");
     const saveProfile=()=>{
@@ -1054,26 +1071,25 @@ function openProfile(first){
     m.append(a); name.focus();
   });
 }
-function selectView(v){ tagFilter=[]; tagMode="all"; view=v; render(); }
+function selectView(v){ clearSearch(); tagFilter=[]; tagMode="all"; view=v; render(); }
 function renderNav(){
   const nav=$("nav"); nav.textContent="";
   for(const [v,label,ic,key] of VIEWS){
-    const b=el("button","item"+(!tagFilter.length&&v===view?" on":"")); b.type="button"; b.dataset.view=v;
+    const b=el("button","item"+(!query&&!tagFilter.length&&v===view?" on":"")); b.type="button"; b.dataset.view=v;
     b.title=label+"（"+key.toUpperCase()+"）";
-    const disc=el("span","disc "+(v==="inbox"?"inbox":v)); disc.append(svgIcon(ic,16));
+    const disc=el("span","disc "+v); disc.append(svgIcon(ic,16));
     b.append(disc,document.createTextNode(label));
-    const n = v==="inbox" ? pendingIncoming().filter(x=>requestInScope(x)&&matches(x)).length
-      : v==="sent" ? pendingOutgoing().filter(x=>requestInScope(x)&&matches(x)).length
-      : scopedTasks().filter(x=>inView(x.t,v)&&matches(x)).length;
+    const n=scopedTasks().filter(x=>inView(x.t,v)&&matches(x)).length;
     b.append(el("kbd","key",key.toUpperCase()),
-      el("span","n"+((v==="alert"||v==="inbox")&&n?" alert":""),String(n)));
+      el("span","n"+(v==="alert"&&n?" alert":""),String(n)));
     b.addEventListener("click",()=>selectView(v));
     nav.append(b);
   }
 }
 function renderTags(){
   const box=$("tag-section"); box.textContent="";
-  const tags=allTags(); pruneTagFilter(tags);
+  pruneTagFilter(allTags());
+  const tags=query?tagCounts(scopedTasks().filter(matches)):allTags();
   if(!tags.length) return;
   const tagLabel=el("div","navlabel","タグ"); tagLabel.append(el("kbd","","F")); box.append(tagLabel);
   if(tags.length>12){
@@ -1093,8 +1109,8 @@ function renderTags(){
     : matched.filter(([n],i)=>i<12||tagPicked(n));
   const nav=el("nav"); nav.id="tag-nav";
   for(const [name,n] of shown){
-    const b=el("button","item"+(tagPicked(name)?" on":"")); b.type="button"; b.dataset.tag=name;
-    b.setAttribute("aria-pressed",String(tagPicked(name)));
+    const b=el("button","item"+(!query&&tagPicked(name)?" on":"")); b.type="button"; b.dataset.tag=name;
+    b.setAttribute("aria-pressed",String(!query&&tagPicked(name)));
     b.append(el("span","hash "+tagClass(name),"#"),el("span","tagname",name),el("span","n",String(n)));
     b.addEventListener("click",()=>toggleTagFilter(name));
     nav.append(b);
@@ -1124,7 +1140,7 @@ function openTagPicker(){
       if(!shown.length){ list.append(el("div","tagnone","合うタグはありません")); return; }
       shown.forEach(([name,n],i)=>{
         const b=el("button","item"+(i===cursor?" cursor":"")); b.type="button"; b.dataset.tag=name;
-        b.setAttribute("aria-pressed",String(tagPicked(name)));
+        b.setAttribute("aria-pressed",String(!query&&tagPicked(name)));
         b.append(el("span","checkmark",tagPicked(name)?"✓":""),
           el("span","hash "+tagClass(name),"#"),el("span","tagname",name),el("span","n",String(n)));
         b.addEventListener("click",()=>{ cursor=i; toggleTagFilter(name); paint(); q.focus(); });
@@ -1149,23 +1165,25 @@ function peerProblems(){
     ...Object.values(peers).filter(p=>p&&p.error).map(p=>p.file+"："+p.error),...(connected?orgProblems():[])])];
 }
 function renderHead(){
-  const label=tagFilter.length
+  const label=query ? "検索結果" : tagFilter.length
     ? "#"+tagFilter[0]+(tagFilter.length>1?" ほか"+(tagFilter.length-1)+"タグ":"")
     : (VIEWS.find(v=>v[0]===view)||[])[1]||"";
-  const h=$("view-title"); h.textContent=label; h.className=tagFilter.length?"v-all":"v-"+view;
+  const h=$("view-title"); h.textContent=label; h.className=(query||tagFilter.length)?"v-all":"v-"+view;
   const d=new Date();
-  $("today-label").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土"[d.getDay()]+"）";
+  $("today-label").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日("+"日月火水木金土"[d.getDay()]+")";
   const rest=scopedTasks().filter(x=>x.t.status!=="完了"&&matches(x)); /* 要確認カード用 */
-  const shownRest=scopedTasks().filter(x=>x.t.status!=="完了"&&inCurrentCondition(x,"task"));
+  const shownRest=scopedTasks().filter(x=>x.t.status!=="完了"&&inCurrentCondition(x));
   const late=shownRest.filter(x=>x.t.due&&x.t.due<todayStr()).length;
-  $("summary").textContent="残り "+shownRest.length+" 件 ／ 期限切れ "+late+" 件 ／ 受信箱 "
-    +pendingIncoming().filter(x=>requestInScope(x)&&inCurrentCondition(x,"inbox")).length+" 件 ／ 未確認の依頼 "
-    +pendingOutgoing().filter(x=>requestInScope(x)&&inCurrentCondition(x,"sent")).length+" 件";
+  if(query){
+    const found=scopedTasks().filter(matches), done=found.length-shownRest.length;
+    $("summary").textContent=found.length+" 件（残り "+shownRest.length+" 件・完了 "+done+" 件）";
+  } else $("summary").textContent="残り "+shownRest.length+" 件 ／ 期限切れ "+late+" 件";
   const bn=$("banner"); bn.textContent="";
   const msgs=[];
   if(bannerMsg) msgs.push(bannerMsg);
   msgs.push(...peerProblems());
   for(const s of msgs){ const b=el("div","banner",s); bn.append(b); }
+  if(!data.initialized) bn.append(carryoverGuide());
   if(!connected && OWN_FILE!==TEMPLATE_FILE) bn.append(connectGuide());
   if(lastImport){
     const b=el("div","banner imported");
@@ -1176,7 +1194,7 @@ function renderHead(){
     b.append(u,x); bn.append(b);
   }
   const f=$("filter"); f.textContent="";
-  if(tagFilter.length){
+  if(!query&&tagFilter.length){
     const bar=el("div","filterbar"); bar.append(el("span","","絞り込み中"));
     for(const n of tagFilter){
       const c=el("span","chip "+tagClass(n)); c.append(document.createTextNode("#"+n));
@@ -1198,8 +1216,8 @@ function renderHead(){
     f.append(bar);
   }
   const cards=$("cards"); cards.textContent="";
-  if(tagFilter.length===1) renderFlows(cards);
-  if(view==="alert"&&!tagFilter.length){
+  if(!query&&tagFilter.length===1) renderFlows(cards);
+  if(!query&&view==="alert"&&!tagFilter.length){
     const today=todayStr();
     const c=el("div","cards");
     const defs=[["期限切れ",rest.filter(x=>x.t.due&&x.t.due<today).length,true],
@@ -1228,22 +1246,23 @@ function renderHead(){
 }
 function currentItems(){
   syncLingeringDone();
-  const base = tagFilter.length ? scopedTasks().filter(x=>x.t.status!=="完了")
-    : view==="inbox" ? pendingIncoming() : view==="sent" ? pendingOutgoing() : scopedTasks().filter(x=>inView(x.t,view));
-  const list = base.filter(x=>matches(x)&&matchesTagFilter(x));
+  const list = query ? scopedTasks().filter(matches)
+    : (tagFilter.length ? scopedTasks().filter(x=>x.t.status!=="完了")
+      : scopedTasks().filter(x=>inView(x.t,view))).filter(matchesTagFilter);
   const seen=new Set(list.map(keyOf));
-  for(const id of lingeringDone.keys()){
+  for(const id of query?[]:lingeringDone.keys()){
     const t=data.tasks.find(s=>s.id===id);
     if(!t||t.status!=="完了"){ clearLingeringDone(id); continue; }
     const x={kind:"task",owner:ME,t};
     if(!seen.has(keyOf(x))) list.push(x);
   }
-  if(pinnedFlow && pinnedFlow.context===listContext() && !seen.has(pinnedFlow.key)){
+  if(!query && pinnedFlow && pinnedFlow.context===listContext() && !seen.has(pinnedFlow.key)){
     const x=scopedTasks().find(v=>keyOf(v)===pinnedFlow.key);
-    if(x&&matches(x)&&matchesTagFilter(x)) list.push(x);
+    if(x&&matchesTagFilter(x)) list.push(x);
   }
-  /* 並びは期限と記録順のままなので、完了しても行は跳ねない */
-  return sortItems(list);
+  /* 検索では古い完了が未完了を押し出さないよう、未完了を先に置く。 */
+  return query ? [...sortItems(list.filter(x=>x.t.status!=="完了")),
+                  ...sortItems(list.filter(x=>x.t.status==="完了"))] : sortItems(list);
 }
 function keyOf(x){ return x.kind+":"+x.owner+":"+x.t.id; }
 function renderList(){
@@ -1253,11 +1272,10 @@ function renderList(){
   if(!visible.length){
     const e=el("div","empty");
     const disc=el("div","disc"); disc.append(svgIcon("empty",30)); e.append(disc);
-    e.append(el("div","", tagFilter.length ? "選んだタグに合うものはありません。"
-      : view==="inbox" ? "受信箱は空です。" : view==="sent" ? "未確認の依頼はありません。"
+    e.append(el("div","", query ? "合うタスクはありません。" : tagFilter.length ? "選んだタグに合うものはありません。"
       : view==="alert" ? "要確認はありません。" : view==="undated" ? "期限なしのタスクはありません。"
       : "ここには何もありません。"));
-    if(tagFilter.length) e.append(btn("絞り込みを解除","btn",()=>{clearTagFilter();render();}));
+    if(!query&&tagFilter.length) e.append(btn("絞り込みを解除","btn",()=>{clearTagFilter();render();}));
     box.append(e); return;
   }
   /* 部全体の配下全部は数千件になる。件数は正しく出し、行はまず200件だけ描く */
@@ -1271,46 +1289,47 @@ function renderList(){
   }
 }
 function rowNode(x){
-  const t=x.t, lingering=x.kind==="task" ? lingeringDone.get(t.id) : null;
+  const t=x.t, lingering=lingeringDone.get(t.id), today=todayStr();
   const row=el("div","row"+(keyOf(x)===selected?" sel":"")+(t.status==="完了"?" done-row":"")
     +(lingering?" lingering-done":"")+(lingering&&lingering.leaving?" leaving":""));
   row.dataset.key=keyOf(x); row.dataset.id=t.id;
   row.addEventListener("click",()=>{ selected=keyOf(x); render(); });
-  if(x.kind==="task" && x.owner===ME){
+  const lead=el("div","rowlead");
+  if(x.owner===ME){
     const c=el("button","check"+(t.status==="完了"?" done":""),t.status==="完了"?"✓":""); c.type="button";
     c.title=t.status==="完了"?"未完了に戻す":"完了にする";
     c.addEventListener("click",e=>{ e.stopPropagation(); selected=keyOf(x); toggleDone(t); });
-    row.append(c);
-  } else if(x.kind==="req") row.append(avatar(x.owner===ME?t.assignee:x.owner));
-  else row.append(avatar(x.owner));
+    lead.append(c);
+  } else lead.append(avatar(x.owner));
+  row.append(lead);
+  /* 期限が並び順そのものなので、固定幅で件名の前に置く。 */
+  const undatedRow=!query&&view==="undated"&&!tagFilter.length&&!t.due;
+  const until=t.due?daysBetween(today,t.due):null;
+  const late=until!==null&&until<0&&t.status!=="完了";
+  const due=el("div","due"+(!t.due?" undated":"")+(late?" late":""));
+  due.append(el("b","",fmtDue(t.due)));
+  if(undatedRow){
+    const d=Math.max(0,daysBetween(dateOfIso(t.createdAt),today));
+    due.append(el("span","",d+"日経過"));
+  } else if(late) due.append(el("span","late-note",(-until)+"日超過"));
+  else if(until===0&&t.status!=="完了") due.append(el("span","soon","今日"));
+  else if(until===1&&t.status!=="完了") due.append(el("span","soon","明日"));
+  row.append(due);
   const main=el("div","rowmain");
   main.append(el("div","ttl",t.title));
   const sub=el("div","sub");
-  if(x.kind==="req"){
-    sub.append(el("span","reason","未確認　"),
-      document.createTextNode(x.owner===ME ? "担当 "+nameOf(t.assignee)+"　"+fmtTime(t.createdAt)+" に記録" : nameOf(x.owner)+"から　"+fmtTime(t.createdAt)));
-  } else {
-    /* 期限なし分類では右端に経過を出すので、同じ意味の要確認理由だけ重ねない */
-    const rs=reasons(t).filter(r=>!(view==="undated"&&!tagFilter.length&&r.startsWith("期限なしで")));
-    if(rs.length && view!=="done") sub.append(el("span","reason",rs.join(" ／ ")+"　"));
-    const bits=[];
-    if(t.nextAction) bits.push("次："+t.nextAction);
-    bits.push(t.status);
-    if(x.owner!==ME) bits.push("担当 "+labelOf(x.owner));
-    sub.append(document.createTextNode(bits.join("　")));
-  }
+  const rs=!query&&view==="done"?[]:rowReasons(t);
+  if(rs.length) sub.append(el("span","reason",rs.join(" ／ ")+"　"));
+  if(t.nextAction) sub.append(el("span","next","次："+t.nextAction));
+  const bits=[];
+  /* 状態は1か所だけ。要確認の札に状態が出ている時は重ねない。 */
+  if(!rs.some(r=>r.includes(t.status))) bits.push(t.status);
+  if(x.owner!==ME) bits.push("担当 "+labelOf(x.owner));
+  if(bits.length) sub.append(document.createTextNode((t.nextAction?"　":"")+bits.join("　")));
   main.append(sub); row.append(main);
   const tags=tagsOf(x);
   if(tags.length){ const tw=el("div","rowtags"); tags.slice(0,3).forEach(n=>tw.append(tagChip(n)));
     if(tags.length>3) tw.append(el("span","tagmore","+"+(tags.length-3))); row.append(tw); }
-  const undatedRow=view==="undated"&&!tagFilter.length&&x.kind==="task"&&!t.due;
-  const due=el("div","due"+(undatedRow?" undated":"")+(t.due&&t.due<todayStr()&&t.status!=="完了"?" late":""));
-  if(undatedRow){
-    const d=Math.max(0,daysBetween(dateOfIso(t.createdAt),todayStr()));
-    due.append(el("b","",d===0?"期限なし・今日":"期限なし・"+d+"日経過"));
-  } else due.append(el("b","",x.kind==="req"&&t.due?"希望 "+fmtDate(t.due):fmtDate(t.due)));
-  due.append(el("span","",x.kind==="req"?"未確認":t.status));
-  row.append(due);
   return row;
 }
 function setTaskStatus(t,status){
@@ -1326,24 +1345,44 @@ function toggleDone(t){
 }
 function field(label,node){ const f=el("div","field"); f.append(el("label","",label),node); return f; }
 function textInput(value,id,type){ const i=document.createElement("input"); if(type)i.type=type; i.value=value||""; if(id)i.id=id; return i; }
-/* 日付は 20261218 のようにYYYYMMDDの8桁で打つ。内部形式は今までどおり YYYY-MM-DD。 */
+/* 日付はYYYYMMDDが主。1218（今日以降で最初に来る12月18日）と+7（7日後）も受ける。 */
 function dateInput(value,id){
   const i=textInput(String(value||"").replace(/-/g,""),id);
-  i.inputMode="numeric"; i.placeholder="20261218"; i.autocomplete="off"; i.maxLength=10;
-  i.addEventListener("input",()=>i.setCustomValidity(""));
+  i.placeholder="20261218"; i.autocomplete="off"; i.maxLength=10;
+  i.addEventListener("input",()=>{ i.setCustomValidity(""); paintDateNote(i,""); });
+  i.addEventListener("blur",()=>{ const out=parseYmd(i.value);
+    if(out){ i.value=out.replace(/-/g,""); paintDateNote(i,out); } });
+  setTimeout(()=>paintDateNote(i,parseYmd(i.value)),0);
   return i;
 }
+function paintDateNote(i,out){
+  if(!i.parentNode) return;
+  let n=i.nextElementSibling;
+  if(!n||!n.classList.contains("date-weekday")){ n=el("div","date-weekday"); i.after(n); }
+  n.textContent=out?fmtFullDate(out):"";
+}
+function validDate(y,mo,d){
+  const x=new Date(y,mo-1,d);
+  return x.getFullYear()===y&&x.getMonth()===mo-1&&x.getDate()===d
+    ? y+"-"+pad(mo)+"-"+pad(d) : "";
+}
 function parseYmd(v){
-  const m=String(v||"").trim().match(/^(\d{4})[-\/]?(\d{2})[-\/]?(\d{2})$/);
-  if(!m) return "";
-  const y=+m[1],mo=+m[2],d=+m[3],x=new Date(y,mo-1,d);
-  return x.getFullYear()===y&&x.getMonth()===mo-1&&x.getDate()===d ? m[1]+"-"+m[2]+"-"+m[3] : "";
+  const s=String(v||"").trim(); let m;
+  if(m=s.match(/^(\d{4})[-\/]?(\d{2})[-\/]?(\d{2})$/)) return validDate(+m[1],+m[2],+m[3]);
+  if(m=s.match(/^(\d{2})(\d{2})$/)){
+    const today=todayStr(), y=new Date().getFullYear();
+    for(let k=0;k<=8;k++){ const out=validDate(y+k,+m[1],+m[2]); if(out&&out>=today) return out; }
+    return "";
+  }
+  if(m=s.match(/^\+(\d{1,4})$/)) return +m[1]<=3650 ? addDays(todayStr(),+m[1]) : "";
+  return "";
 }
 function readDateInput(i){
   const v=i.value.trim(); if(!v) return "";
   const out=parseYmd(v);
-  if(!out){ i.setCustomValidity("日付は20261218のように、実在する日を8桁で入れてください。");
+  if(!out){ i.setCustomValidity("日付は20261218、1218、+7の形で、実在する日を入れてください。");
     i.reportValidity(); i.focus(); return null; }
+  i.value=out.replace(/-/g,""); paintDateNote(i,out);
   return out;
 }
 function renderDetail(){
@@ -1351,7 +1390,6 @@ function renderDetail(){
   const x=visible.find(v=>keyOf(v)===selected);
   if(!x){ const n=el("div","none"); const d=el("div","disc"); d.append(svgIcon("empty",26));
     n.append(d,el("div","","左の一覧から選んでください。")); box.append(n); return; }
-  if(x.kind==="req") return x.owner===ME ? detailRequestBoss(box,x) : detailRequestStaff(box,x);
   return x.owner===ME ? detailTaskMine(box,x) : detailTaskReadOnly(box,x);
 }
 function detailTaskMine(box,x){
@@ -1398,44 +1436,10 @@ function detailTaskReadOnly(box,x){
   box.append(pills);
   const rs=reasons(t);
   if(rs.length) box.append(el("div","reasons","要確認："+rs.join(" ／ ")));
-  for(const [l,v] of [["期限",t.due||"期限なし"],["次の一手",t.nextAction||"（空欄）"],
+  for(const [l,v] of [["期限",fmtFullDate(t.due)],["次の一手",t.nextAction||"（空欄）"],
                       ["記録",fmtTime(t.createdAt)],["更新",fmtTime(t.updatedAt)]])
     box.append(field(l,el("div","ro",v)));
   box.append(el("div","note","この台帳は担当者のものです。滞っていたら、声をかけてください。"));
-}
-function detailRequestStaff(box,x){
-  const r=x.t;
-  box.append(el("div","crumb",nameOf(x.owner)+"からの依頼 ・ 未確認"), el("h2","",r.title));
-  if(r.due) box.append(el("div","note","希望期限 "+r.due));
-  const due=dateInput(r.due,"a-due");
-  const next=textInput("","a-next"); next.placeholder="最初にやること";
-  const te=tagEditor(cleanTags([r.tag]));
-  box.append(field("期限（自分で決める）",due), field("次の一手",next), field("タグ",te.node));
-  const a=el("div","actions");
-  a.append(btn("受け取る","btn primary",()=>{
-    const dv=readDateInput(due); if(dv===null) return;
-    const now=nowIso();
-    data.tasks.push({id:uid(),title:r.title,due:dv,status:"未着手",
-      nextAction:next.value.trim(),tags:te.getTags(),requestId:r.id,
-      createdAt:now,updatedAt:now,statusChangedAt:now});
-    data.accepted.push(r.id);
-    tagFilter=[]; tagMode="all"; view="all"; selected=""; commit();
-  }));
-  box.append(a);
-  box.append(el("div","note","詳しい話は既存の経路で。ここに残るのは台帳の記録だけです。"));
-}
-function detailRequestBoss(box,x){
-  const r=x.t;
-  box.append(el("div","crumb","未確認の依頼"), el("h2","",r.title));
-  for(const [l,v] of [["担当",nameOf(r.assignee)],["希望期限",r.due||"なし"],
-                      ["タグ",r.tag?"#"+r.tag:"なし"],["記録",fmtTime(r.createdAt)]])
-    box.append(field(l,el("div","ro",v)));
-  const a=el("div","actions");
-  a.append(btn("依頼を取り下げる","btn danger",()=>{
-    if(!confirm("「"+r.title+"」を取り下げますか？")) return;
-    data.requests=data.requests.filter(s=>s.id!==r.id); selected=""; commit();
-  }));
-  box.append(a);
 }
 function renderFoot(){
   const f=$("save-foot"); f.textContent="";
@@ -1448,15 +1452,21 @@ function renderFoot(){
 }
 
 /* ---------- ダイアログ ---------- */
+let modalReturn=null;
 function modal(build){
-  closeModal();
+  if(!$("overlay")) modalReturn=document.activeElement;
+  const o0=$("overlay"); if(o0) o0.remove();
   const o=el("div","overlay"); o.id="overlay";
   const m=el("div","modal"); o.append(m);
   o.addEventListener("mousedown",e=>{ if(e.target===o) closeModal(); });
   $("modal-root").append(o); build(m);
   return m;
 }
-function closeModal(){ const o=$("overlay"); if(o) o.remove(); }
+function closeModal(){
+  const o=$("overlay"); if(!o) return; o.remove();
+  if(modalReturn&&modalReturn.isConnected&&modalReturn.focus) modalReturn.focus();
+  modalReturn=null;
+}
 /* ダイアログのどこにいても Ctrl+Enter（Macは Cmd+Enter も）で登録。
    捕捉段階で止めるので、タグ欄の Enter 確定や件名の Enter と二重には走らない。
    タグ欄の未確定の文字は getTags() が拾う。IME変換中は暴発させない。 */
@@ -1487,7 +1497,7 @@ function openNew(){
       const now=nowIso();
       data.tasks.push({id:uid(),title:v,due:dv,status:"未着手",nextAction:next.value.trim(),
         tags:te.getTags(),createdAt:now,updatedAt:now,statusChangedAt:now});
-      closeModal(); scope="me"; scopeTouched=true; if(view==="inbox"||view==="sent"||view==="done") view="all"; commit();
+      closeModal(); clearSearch(); scope="me"; scopeTouched=true; if(view==="done") view="all"; commit();
     };
     a.append(btn("やめる","btn",closeModal),btn("追加する","btn primary",add)); m.append(a);
     submitOnCtrlEnter(m,add);
@@ -1495,44 +1505,6 @@ function openNew(){
     title.focus();
   });
 }
-function openNewRequest(){
-  modal(m=>{
-    m.append(el("h2","","依頼を記録する"));
-    const direct=directReports(ME);
-    if(!direct.length){
-      m.append(el("p","",connected
-        ? "直属の部下がいません。依頼できるのは直属だけです。"
-        : "先に専用フォルダを選んでください。"));
-      const a=el("div","actions"); a.append(btn("閉じる","btn primary",closeModal)); m.append(a); return;
-    }
-    m.append(el("p","","依頼できるのは直属の部下だけです。残すのは件名・担当・希望期限・タグだけです。Ctrl+Enterで依頼できます。"));
-    const who=document.createElement("select"); who.id="n-assignee";
-    for(const id of direct){ const o=el("option","",labelOf(id)); o.value=id; who.append(o); }
-    const title=textInput("","n-title"); title.placeholder="件名";
-    const due=dateInput("","n-due");
-    const tag=textInput(tagFilter[0]||"","n-tag"); tag.placeholder="タグ1個（任意）";
-    tag.setAttribute("list","known-tags");
-    const dl=document.createElement("datalist"); dl.id="known-tags";
-    allTags().forEach(([n])=>{ const o=document.createElement("option"); o.value=n; dl.append(o); });
-    m.append(field("担当",who),field("件名",title));
-    const g=el("div","grid2"); g.append(field("希望期限",due),field("タグ",tag)); m.append(g,dl);
-    const a=el("div","actions");
-    const add=()=>{
-      const v=title.value.trim(); if(!v){ title.focus(); return; }
-      if(!canRequest(who.value)){ alert("依頼できるのは直属の部下だけです。"); return; }
-      const dv=readDateInput(due); if(dv===null) return;
-      data.requests.push({id:uid(),title:v,assignee:who.value,due:dv,
-        tag:cleanTags([tag.value])[0]||"",createdAt:nowIso()});
-      closeModal(); tagFilter=[]; tagMode="all"; view="sent"; commit();
-    };
-    a.append(btn("やめる","btn",closeModal),btn("依頼する","btn primary",add)); m.append(a);
-    submitOnCtrlEnter(m,add);
-    title.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229) add(); });
-    title.focus();
-  });
-}
-
-
 /* ---------- 型。最初に一式を押すだけ。あとは普通のタスク ---------- */
 const BUILTIN_TEMPLATES=[
 `名前: 入札契約
@@ -1614,7 +1586,7 @@ function templateDue(step,anchors){
 function fmtFullDate(s){
   if(!s) return "期限なし";
   const d=new Date(s+"T12:00:00");
-  return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+"（"+"日月火水木金土"[d.getDay()]+"）";
+  return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+"("+"日月火水木金土"[d.getDay()]+")";
 }
 function openTemplateCreate(initialKey){
   const templates=templateList();
@@ -1678,7 +1650,7 @@ function openTemplateCreate(initialKey){
             flow:{id:flowId,case:caseName,template:current.name,order:i,label:step.label||step.title}};
           data.tasks.push(t); made.push(t);
         }
-        closeModal(); scope="me"; scopeTouched=true; view="all";
+        closeModal(); clearSearch(); scope="me"; scopeTouched=true; view="all";
         tagFilter=[tagName]; tagMode="all"; pinnedFlow=null;
         selected="task:"+ME+":"+made[0].id; commit();
       });
@@ -1699,7 +1671,7 @@ function openTemplateCreate(initialKey){
         preview.append(head);
         for(const a of current.anchors)
           if(anchorInputs[a].value.trim()&&!anchors[a])
-            preview.append(el("div","tpl-errors",a+"は実在する日を8桁で入れてください。空なら期限なしです。"));
+            preview.append(el("div","tpl-errors",a+"は20261218、1218、+7の形で実在する日を入れてください。空なら期限なしです。"));
         {
           current.steps.forEach((step,i)=>{
             const row=el("label","template-step");
@@ -2276,8 +2248,7 @@ const IMP_HEADERS = {
   due:["期限","希望期限","期日","締切","締め切り","提出期限","対応期限","日付","due","deadline"],
   status:["状態","状況","進捗","ステータス","status"],
   nextAction:["次の一手","次にやること","次の作業","次のアクション","アクション","next","nextaction"],
-  tags:["タグ","プロジェクト","分類","カテゴリ","カテゴリー","tag","tags","project"],
-  assignee:["担当","担当者","宛先","係員","assignee"]
+  tags:["タグ","プロジェクト","分類","カテゴリ","カテゴリー","tag","tags","project"]
 };
 function impNorm(s){
   return String(s==null?"":s).normalize("NFKC").trim().toLowerCase()
@@ -2352,17 +2323,6 @@ function impStatus(raw){
 function impTags(raw){
   return cleanTags(String(raw==null?"":raw).split(/[,，、;；\/|・\s　]+/));
 }
-function impAssignee(raw){
-  const n=impNorm(raw); if(!n) return "";
-  const hits=[];
-  for(const id of directReports(ME)){
-    const file=fileOf(id), stem=fileStem(file);
-    const num=(stem.match(/(\d+)$/)||[])[1] || (String(id).match(/^staff(\d+)$/)||[])[1] || "";
-    const cands=[id,nameOf(id),file,stem,num];
-    if(cands.some(c=>c && impNorm(c)===n)) hits.push(id);
-  }
-  return hits.length===1 ? hits[0] : "";   /* 同じ表示名や同じ番号が複数なら、勝手に決めない */
-}
 function impLooksCsv(text){
   const rows=impDelimited(text,",").filter(r=>r.some(c=>String(c).trim()));
   if(!rows.length||rows[0].length<2) return false;
@@ -2371,13 +2331,12 @@ function impLooksCsv(text){
   const multi=rows.filter(r=>r.length>=2);
   if(rows.length>=2&&multi.length>=Math.ceil(rows.length/2)) return true;
   const r=rows[0];
-  return !!(impDate(r[1]).due||impDate(r[2]).due||impAssignee(r[0]));
+  return !!(impDate(r[1]).due||impDate(r[2]).due);
 }
 function impKey(owner,title,due){
   return [owner||"",String(title||"").normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase(),due||""].join("\n");
 }
-function impAnalyze(text,forced,skipDup,mode){
-  const reqMode=mode==="requests";
+function impAnalyze(text,forced,skipDup){
   text=String(text==null?"":text).replace(/^\ufeff/,"");
   if(!text.trim()) return {rows:[],format:"",header:false};
   const format=forced||(text.includes("\t")?"tsv":impLooksCsv(text)?"csv":"text");
@@ -2393,7 +2352,7 @@ function impAnalyze(text,forced,skipDup,mode){
   const keys=firstCells.map(impHeaderKey);
   const recognized=keys.filter(Boolean);
   const header=keys.includes("title")||recognized.length>=2;
-  const defaults=reqMode?["assignee","title","due","tags"]:["title","due","status","nextAction","tags"];
+  const defaults=["title","due","status","nextAction","tags"];
   const mapping={};
   if(header) keys.forEach((k,i)=>{ if(k&&mapping[k]===undefined) mapping[k]=i; });
   else defaults.forEach((k,i)=>{ mapping[k]=i; });
@@ -2405,19 +2364,13 @@ function impAnalyze(text,forced,skipDup,mode){
   };
 
   const seen=new Map();
-  if(reqMode){
-    data.requests.forEach(r=>seen.set(impKey(r.assignee,r.title,r.due),"既存の依頼"));
-    for(const id of directReports(ME)){ const p=peers[id];
-      if(p&&p.data) p.data.tasks.forEach(t=>{
-        const k=impKey(id,t.title,t.due); if(!seen.has(k)) seen.set(k,"担当者の台帳");
-      }); }
-  } else data.tasks.forEach(t=>seen.set(impKey(ME,t.title,t.due),"既存"));
+  data.tasks.forEach(t=>seen.set(impKey(ME,t.title,t.due),"既存"));
 
   const rows=[];
   rawRows.forEach((cells,idx)=>{
     if(header&&idx===first) return;
-    const row={line:idx+1,title:"",due:"",status:reqMode?"":"未着手",nextAction:"",
-               tags:[],assignee:"",warnings:[],state:"import",reason:""};
+    const row={line:idx+1,title:"",due:"",status:"未着手",nextAction:"",
+               tags:[],warnings:[],state:"import",reason:""};
     if(!cells.some(c=>String(c).trim())){
       row.state="skip"; row.reason="空行"; rows.push(row); return;
     }
@@ -2426,23 +2379,10 @@ function impAnalyze(text,forced,skipDup,mode){
     const d=impDate(cell(cells,"due")); row.due=d.due;
     if(d.warning) row.warnings.push(d.warning);
     row.tags=impTags(cell(cells,"tags"));
-    if(reqMode){
-      const rawWho=cell(cells,"assignee");
-      row.assignee=impAssignee(rawWho);
-      if(cell(cells,"status")||cell(cells,"nextAction"))
-        row.warnings.push("状態と次の一手は依頼には入りません");
-      if(row.tags.length>1){ row.tags=row.tags.slice(0,1); row.warnings.push("タグは先頭の1個だけ"); }
-      if(!row.assignee){
-        row.state="skip";
-        row.reason=rawWho?"担当「"+rawWho+"」が特定できません":"担当がありません";
-        rows.push(row); return;
-      }
-    } else {
       const s=impStatus(cell(cells,"status")); row.status=s.status;
       if(s.warning) row.warnings.push(s.warning);
       row.nextAction=cell(cells,"nextAction");
-    }
-    const k=impKey(reqMode?row.assignee:ME,row.title,row.due);
+    const k=impKey(ME,row.title,row.due);
     if(seen.has(k)){
       if(skipDup){ row.state="duplicate"; row.reason=seen.get(k)+"と件名・期限が同じ"; }
       else row.warnings.push(seen.get(k)+"と重複しそう");
@@ -2460,36 +2400,20 @@ function undoLastImport(){
   if(!lastImport) return;
   if(!confirm("いま取り込んだ"+lastImport.count+"件を、まとめて取り消しますか？")) return;
   const ids=new Set(lastImport.ids);
-  if(lastImport.mode==="requests") data.requests=data.requests.filter(r=>!ids.has(r.id));
-  else data.tasks=data.tasks.filter(t=>!ids.has(t.id));
+  data.tasks=data.tasks.filter(t=>!ids.has(t.id));
   lastImport=null; selected=""; commit();
 }
-function openImport(mode){
-  mode=(mode==="requests"&&directReports(ME).length)?"requests":"tasks"; const reqMode=mode==="requests";
+function openImport(){
   let forced="", analysis={rows:[],format:"",header:false};
   modal(m=>{
     m.classList.add("import-modal");
-    m.append(el("h2","",reqMode?"依頼をまとめて記録する":"まとめて取り込む"));
-    if(directReports(ME).length){
-      const ms=document.createElement("select"); ms.id="import-mode";
-      for(const [v,l] of [["tasks","自分のタスク"],["requests","直属への依頼"]]){
-        const o=el("option","",l); o.value=v; o.selected=v===mode; ms.append(o);
-      }
-      ms.addEventListener("change",()=>openImport(ms.value));
-      m.append(field("取り込むもの",ms));
-    }
-    m.append(el("p","",reqMode
-      ? "Excelで範囲を選んでコピーし、ここへ貼ってください。見出しがあれば列の順番は問いません。直属の部下でない行や、担当が特定できない行は取り込みません。"
-      : "Excelで範囲を選んでコピーし、ここへ貼ってください。見出しがあれば列の順番は問いません。1行に1件の文字だけでも入ります。"));
-    m.append(el("div","note",reqMode
-      ? "列：担当・件名・希望期限・タグ。担当は表示名かファイル名で（拡張子なしでも可）。既存は上書きしません。"
-      : "列：件名・期限・状態・次の一手・タグ。件名だけでも可。既存は上書きしません。"));
+    m.append(el("h2","","まとめて取り込む"));
+    m.append(el("p","","Excelで範囲を選んでコピーし、ここへ貼ってください。見出しがあれば列の順番は問いません。1行に1件の文字だけでも入ります。"));
+    m.append(el("div","note","列：件名・期限・状態・次の一手・タグ。件名だけでも可。既存は上書きしません。"));
     const ta=document.createElement("textarea");
     ta.id="import-text"; ta.rows=7; ta.spellcheck=false;
     ta.setAttribute("aria-label","取り込む表や文字");
-    ta.placeholder=reqMode
-      ? "担当\t件名\t希望期限\tタグ\n"+nameOf(directReports(ME)[0])+"\t会議資料の確認\t12/18\t会議"
-      : "件名\t期限\t状態\t次の一手\tタグ\n会議資料の確認\t12/18\t対応中\t資料を読む\t会議";
+    ta.placeholder="件名\t期限\t状態\t次の一手\tタグ\n会議資料の確認\t12/18\t対応中\t資料を読む\t会議";
     m.append(field("貼り付け",ta));
 
     const controls=el("div","import-controls");
@@ -2513,7 +2437,7 @@ function openImport(mode){
     m.append(el("div","note","Ctrl+Enterでも取り込めます。取り込んだ直後は、まとめて取り消せます。"));
 
     function update(){
-      analysis=impAnalyze(ta.value,forced,dup.checked,mode);
+      analysis=impAnalyze(ta.value,forced,dup.checked);
       preview.textContent="";
       const n=analysis.rows.filter(r=>r.state==="import").length;
       const d=analysis.rows.filter(r=>r.state==="duplicate").length;
@@ -2534,8 +2458,7 @@ function openImport(mode){
       preview.append(summary);
       const wrap=el("div","import-tablewrap");
       const table=document.createElement("table"); table.className="import-table";
-      const head=reqMode?["行","扱い","担当","件名","希望期限","タグ","注意"]
-                        :["行","扱い","件名","期限","状態","次の一手","タグ","注意"];
+      const head=["行","扱い","件名","期限","状態","次の一手","タグ","注意"];
       const thead=document.createElement("thead"), htr=document.createElement("tr");
       head.forEach(h=>htr.append(el("th","",h))); thead.append(htr); table.append(thead);
       const tbody=document.createElement("tbody");
@@ -2545,10 +2468,9 @@ function openImport(mode){
         state.append(el("span","imp-badge "+r.state,
           r.state==="import"?"取り込む":r.state==="duplicate"?"重複":"飛ばす"));
         const cells=[el("td","imp-line",String(r.line)),state];
-        if(reqMode) cells.push(el("td","",r.assignee?nameOf(r.assignee):"—"));
         cells.push(el("td","imp-title",r.title||"（件名なし）"),
-                   el("td","imp-date",r.due||"—"));
-        if(!reqMode) cells.push(el("td","imp-status",r.status),el("td","imp-next",r.nextAction||"—"));
+                   el("td","imp-date",r.due?fmtFullDate(r.due):"—"));
+        cells.push(el("td","imp-status",r.status),el("td","imp-next",r.nextAction||"—"));
         cells.push(el("td","imp-tags",r.tags.map(t=>"#"+t).join(" ")||"—"),
                    el("td","imp-note",[r.reason,...r.warnings].filter(Boolean).join("／")));
         tr.append(...cells); tbody.append(tr);
@@ -2558,19 +2480,17 @@ function openImport(mode){
         preview.append(el("div","note","先頭100行だけ表示しています。取り込みは全"+analysis.rows.length+"行が対象です。"));
     }
     function run(){
-      const rows=analysis.rows.filter(r=>r.state==="import"&&(!reqMode||canRequest(r.assignee)));
+      const rows=analysis.rows.filter(r=>r.state==="import");
       if(!rows.length) return;
       const ids=[], base=Date.now();
       rows.forEach((r,i)=>{
         const id=uid(), now=new Date(base+i).toISOString(); ids.push(id);
-        if(reqMode) data.requests.push({id,title:r.title,assignee:r.assignee,due:r.due,
-          tag:r.tags[0]||"",createdAt:now});
-        else data.tasks.push({id,title:r.title,due:r.due,status:r.status,
+        data.tasks.push({id,title:r.title,due:r.due,status:r.status,
           nextAction:r.nextAction,tags:r.tags,createdAt:now,updatedAt:now,statusChangedAt:now});
       });
-      lastImport={ids,count:ids.length,mode};
+      lastImport={ids,count:ids.length};
       closeModal(); tagFilter=[]; tagMode="all"; query=""; $("search").value="";
-      view=reqMode?"sent":"all"; if(!reqMode){scope="me";scopeTouched=true;} selected=""; commit();
+      view="all"; scope="me"; scopeTouched=true; selected=""; commit();
       const u=$("import-undo"); if(u) u.focus();
     }
     ta.addEventListener("paste",()=>{ forced=""; fileName.textContent=""; });
@@ -2590,6 +2510,163 @@ function openImport(mode){
   });
 }
 
+/* ---------- 更新の引き継ぎ。新しいひな形が、古い自分のファイルを飲み込む ----------
+   中身をこの画面で見てから決める。最後は同じ名前・同じ場所のファイルへ置き換えるので、
+   同じIDのファイルが並ぶ後始末は作らない。古い requests / accepted / requestId も消さない。 */
+function carryoverGuide(){
+  const box=el("div","connectguide carryoverguide"); box.id="carryover-guide";
+  box.append(el("b","","前のファイルがある人は、ここから引き継げます。"));
+  box.append(el("span","connectnote","古い画面を閉じてから、いつもの自分のHTMLを選んでください。中身を見てから決められます。"));
+  const go=btn("前のファイルから引き継ぐ","btn primary",startCarryover);
+  go.id="carryover-btn"; box.append(go);
+  return box;
+}
+function plainError(message){ const e=new Error(message); e.plain=true; return e; }
+function stableJson(x){
+  if(Array.isArray(x)) return "["+x.map(stableJson).join(",")+"]";
+  if(x&&typeof x==="object")
+    return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+stableJson(x[k])).join(",")+"}";
+  return JSON.stringify(x);
+}
+function inspectCarryover(html,filename){
+  const m=String(html).match(/<script[^>]*id="app-data"[^>]*>([\s\S]*?)<\/script>/i);
+  if(!m) throw plainError("Task Folderのファイルではないようです。いつもの自分のHTMLを選んでください。");
+  let raw;
+  try{ raw=JSON.parse(m[1]); }
+  catch(e){ throw plainError("中身を読めませんでした。ファイルが壊れているかもしれません。"); }
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))
+    throw plainError("中身を読めませんでした。ファイルが壊れているかもしれません。");
+  if(raw.kind!=="person")
+    throw plainError("人のファイルではないようです。いつもの自分のHTMLを選んでください。");
+  const schema=Number(raw.schema);
+  if(!Number.isInteger(schema)||schema<1)
+    throw plainError("中身の形が分かりませんでした。");
+  if(schema>3)
+    throw plainError("このひな形より新しいファイルです。新しい方のひな形で開いてください。");
+  if(raw.initialized===false||!String(raw.id||""))
+    throw plainError("これは空のひな形です。いつもの自分のファイルを選んでください。");
+  if(!Array.isArray(raw.tasks)
+      || ["requests","accepted","templates"].some(k=>raw[k]!==undefined&&!Array.isArray(raw[k]))
+      || raw.tasks.some(t=>!t||typeof t!=="object"||!String(t.id||"")||typeof t.title!=="string"))
+    throw plainError("中身を読めませんでした。ファイルが壊れているかもしれません。");
+  let shown;
+  try{ shown=parseData(html,filename); }
+  catch(e){ throw plainError("中身を読めませんでした。ファイルが壊れているかもしれません。"); }
+  return {raw,shown};
+}
+function carryoverError(message,retry){
+  modal(m=>{
+    m.append(el("h2","","引き継げませんでした"),el("p","",message));
+    const a=el("div","actions");
+    a.append(btn("閉じる","btn",closeModal));
+    if(retry!==false){
+      const again=btn("もう一度選ぶ","btn primary",startCarryover); again.id="carryover-retry"; a.append(again);
+    }
+    m.append(a);
+  });
+}
+async function startCarryover(){
+  if(!window.showOpenFilePicker){
+    carryoverError("このブラウザでは、ファイルを選んで新しくできません。EdgeかChromeで開いてください。",false);
+    return;
+  }
+  let handle;
+  try{
+    [handle]=await window.showOpenFilePicker({multiple:false,
+      types:[{description:"Task FolderのHTML",accept:{"text/html":[".html",".htm"]}}]});
+  }catch(e){
+    if(e&&e.name==="AbortError") return;
+    carryoverError("ファイルを選べませんでした。"); return;
+  }
+  if(!handle) return;
+  try{
+    const file=await handle.getFile(), html=await file.text();
+    openCarryoverConfirm(handle,handle.name||file.name,html,inspectCarryover(html,handle.name||file.name));
+  }catch(e){
+    carryoverError(e&&e.plain ? e.message : "ファイルを読めませんでした。");
+  }
+}
+function openCarryoverConfirm(handle,filename,original,found){
+  const d=found.shown, rest=d.tasks.filter(t=>t.status!=="完了"), done=d.tasks.length-rest.length;
+  modal(m=>{
+    m.classList.add("carryover-modal");
+    m.append(el("h2","","前のファイルから引き継ぐ"));
+    m.append(el("p","","まだ何も書き換えていません。古い画面が開いていたら、閉じてから進んでください。"));
+    const box=el("div","carryover-preview"); box.id="carryover-preview";
+    const head=el("div","carryover-head");
+    head.append(el("b","",d.name+(d.unit?"（"+d.unit+"）":"")),el("span","",filename));
+    box.append(head);
+    box.append(el("div","carryover-counts",
+      "タスク"+d.tasks.length+"件（未完了"+rest.length+"件／完了"+done+"件）・型"+d.templates.length+"個"));
+    const list=el("div","carryover-tasks");
+    if(!rest.length) list.append(el("div","carryover-empty","未完了のタスクはありません。"));
+    sortItems(rest.map(t=>({t}))).slice(0,6).forEach(({t})=>{
+      const row=el("div","carryover-task");
+      row.append(el("span","carryover-title",t.title),
+        el("span","carryover-due",(t.due?fmtDate(t.due):"期限なし")+"・"+t.status));
+      list.append(row);
+    });
+    box.append(list);
+    if(rest.length>6) box.append(el("div","note","ほか未完了"+(rest.length-6)+"件"));
+    m.append(box);
+    const oldRequests=Array.isArray(found.raw.requests)?found.raw.requests.length:0;
+    if(oldRequests)
+      m.append(el("div","note","前の依頼が"+oldRequests+"件あります。新しい画面には出ませんが、中身には残します。"));
+    const a=el("div","actions");
+    const go=btn("この中身で"+filename+"を新しくする","btn primary",async()=>{
+      go.disabled=true;
+      try{ await finishCarryover(handle,filename,original,found); }
+      catch(e){
+        carryoverError(e&&e.plain ? e.message
+          : "新しくできませんでした。ファイルを開き直して、中身を確かめてください。");
+      }
+    });
+    go.id="carryover-confirm";
+    a.append(btn("やめる","btn",closeModal),go); m.append(a);
+  });
+}
+async function finishCarryover(handle,filename,original,found){
+  if(handle.requestPermission){
+    const p=await handle.requestPermission({mode:"readwrite"});
+    if(p!=="granted") throw plainError("ファイルへの許可がありませんでした。何も書き換えていません。");
+  }
+  const current=await (await handle.getFile()).text();
+  if(current!==original)
+    throw plainError("確認している間にファイルが変わりました。何も書き換えていません。もう一度選んでください。");
+  const next=clone(found.raw);
+  next.schema=3; next.kind="person"; next.initialized=true;
+  next.revision=uid(); next.updatedAt=nowIso();   /* 古いタブが残っていても競合として止まる */
+  const generated=serialize(PRISTINE,next);
+  if(stableJson(inspectCarryover(generated,filename).raw)!==stableJson(next))
+    throw plainError("引き継ぐ中身を確かめられませんでした。何も書き換えていません。");
+  const w=await handle.createWritable();
+  await w.write(generated);
+  await w.close();
+  const written=await (await handle.getFile()).text();
+  if(stableJson(inspectCarryover(written,filename).raw)!==stableJson(next))
+    throw plainError("書き換えた中身を確かめられませんでした。ファイルを開き直して確かめてください。");
+  modal(m=>{
+    m.append(el("h2","","引き継ぎました"));
+    m.append(el("p","","ひな形を閉じて、いつもの"+filename+"を開いてください。"));
+    const a=el("div","actions"); a.append(btn("閉じる","btn primary",closeModal)); m.append(a);
+  });
+}
+async function exportData(){
+  const text=JSON.stringify(data,null,2)+"\n";
+  const name=fileStem(OWN_FILE)+"-データ-"+todayStr()+".json";
+  if(window.showSaveFilePicker){
+    try{
+      const h=await window.showSaveFilePicker({suggestedName:name,
+        types:[{description:"Task Folderのデータ",accept:{"application/json":[".json"]}}]});
+      const w=await h.createWritable(); await w.write(text); await w.close(); return;
+    }catch(e){ if(e&&e.name==="AbortError") return; }
+  }
+  const blob=new Blob([text],{type:"application/json;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name; document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
 /* ---------- CSV ---------- */
 function exportCsv(){
   const q=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
@@ -2602,23 +2679,31 @@ function exportCsv(){
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
+/* 珍しい道具は左に並べず、1か所から開く。 */
+function openTools(){
+  modal(m=>{
+    m.append(el("h2","","その他の道具"));
+    const list=el("div","toolslist");
+    const add=(id,label,icon,fn)=>{ const b=btn(label,"toolbtn",fn); b.id=id; b.prepend(svgIcon(icon,17)); list.append(b); return b; };
+    const first=add("import-btn","まとめて取り込む","import",openImport);
+    add("csv-btn","CSVを書き出す","share",()=>{ closeModal(); exportCsv(); });
+    add("print-btn","印刷","print",()=>{ closeModal(); window.print(); });
+    add("theme-btn","","appearance",()=>{
+      themeMode = themeMode==="auto"?"light":themeMode==="light"?"dark":"auto";
+      storeSet("task-folder-theme",themeMode); applyTheme();
+    });
+    m.append(list); applyTheme(); first.focus();
+  });
+}
+
 /* ---------- 操作 ---------- */
 $("connect-btn").addEventListener("click",connect);
 $("new-btn").addEventListener("click",openNew);
-$("request-btn").addEventListener("click",openNewRequest);
 $("template-btn").addEventListener("click",()=>openTemplateCreate());
 $("template-btn").prepend(svgIcon("template",17));
-$("import-btn").addEventListener("click",openImport);
-$("import-btn").prepend(svgIcon("import",17));
-$("csv-btn").addEventListener("click",exportCsv);
-$("csv-btn").prepend(svgIcon("share",17));
-$("print-btn").addEventListener("click",()=>window.print());
-$("print-btn").prepend(svgIcon("print",17));
-$("theme-btn").addEventListener("click",()=>{
-  themeMode = themeMode==="auto"?"light":themeMode==="light"?"dark":"auto";
-  storeSet("task-folder-theme",themeMode); applyTheme();
-});
-$("search").addEventListener("input",e=>{ query=e.target.value.trim(); renderNav(); renderHead(); renderList(); renderDetail(); });
+$("tools-btn").addEventListener("click",openTools);
+$("tools-btn").prepend(svgIcon("tools",17));
+$("search").addEventListener("input",e=>{ query=e.target.value.trim(); renderNav(); renderTags(); renderHead(); renderList(); renderDetail(); });
 document.addEventListener("keydown",e=>{
   const active=document.activeElement||{};
   const typing=["INPUT","TEXTAREA","SELECT"].includes(active.tagName)||active.isContentEditable;
@@ -2627,8 +2712,8 @@ document.addEventListener("keydown",e=>{
   if(imeKey&&(typing||$("overlay"))) return;
   if(e.key==="Escape"&&!imeKey){
     if($("overlay")) closeModal();
+    else if(query&&(!typing||active.id==="search")){ clearSearch(); if(active.id==="search") active.blur(); render(); }
     else if(typing) document.activeElement.blur();
-    else if(query){ query=""; $("search").value=""; render(); }
     else if(tagFilter.length){ clearTagFilter(); render(); }
     return; }
   if(typing||e.metaKey||e.ctrlKey||e.altKey||$("overlay")) return;
@@ -2641,9 +2726,7 @@ document.addEventListener("keydown",e=>{
   const slash=e.key==="/"||(!ascii&&!e.shiftKey&&(e.code==="Slash"||e.code==="NumpadDivide"));
   if(imeKey&&!ch&&!slash) return;   /* IME経由でEsc・矢印・Enter・Spaceを横取りしない */
   const viewKey=!e.shiftKey&&ch ? VIEWS.find(v=>v[3]===ch) : null;
-  if(e.shiftKey&&ch==="r"&&directReports(ME).length){
-    e.preventDefault(); openNewRequest(); }   /* RはRequests表示。依頼の新規記録はShift+R */
-  else if(viewKey){ e.preventDefault(); selectView(viewKey[0]); }
+  if(viewKey){ e.preventDefault(); selectView(viewKey[0]); }
   else if(ch==="n"){ e.preventDefault(); openNew(); }
   else if(ch==="f"){ e.preventDefault(); openTagPicker(); }
   else if(ch==="k"){ e.preventDefault(); openTemplateCreate(); }   /* 型。Tは今日 */
@@ -2657,7 +2740,7 @@ document.addEventListener("keydown",e=>{
       if(r) r.scrollIntoView({block:"nearest"}); }
   }
   else if(e.key===" "&&active.tagName!=="BUTTON"){ const x=visible[i];
-    if(x&&x.kind==="task"&&x.owner===ME){ e.preventDefault(); toggleDone(x.t); } }
+    if(x&&x.owner===ME){ e.preventDefault(); toggleDone(x.t); } }
   else if(ch==="e"||(e.key==="Enter"&&active.tagName!=="BUTTON")){
     const t=$("d-title")||$("a-next"); if(t){ e.preventDefault(); t.focus(); t.select&&t.select(); } }
 });
