@@ -33,7 +33,7 @@ function html(p){
 <div class="app">
   <aside class="side">
    <div class="sidescroll">
-    <div class="logo"><div class="mark"><svg class="icn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg></div><div><b>Task Folder</b><span>MAY THE FILE BE WITH YOU</span></div></div>
+    <div class="logo"><div class="mark"><img src="${FAVICON}" width="33" height="33" alt="" aria-hidden="true"></div><div><b>Task Folder</b><span>MAY THE FILE BE WITH YOU</span></div></div>
     <div class="peoplebox" id="who-box"></div>
     <div class="peoplebox" id="scope-box"></div>
     <div class="navlabel">表示</div>

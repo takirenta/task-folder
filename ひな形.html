@@ -75,7 +75,8 @@ svg.icn{display:block;flex:none}
 .side{width:242px;flex:none;background:var(--sidebar);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-right:.5px solid var(--sep);display:flex;flex-direction:column;padding:20px 12px 14px;overflow:hidden}
 .sidescroll{flex:1;min-height:0;overflow:auto;margin:0 -6px;padding:0 6px 6px}
 .logo{display:flex;align-items:center;gap:11px;padding:2px 10px 20px}
-.mark{width:33px;height:33px;border-radius:9px;background:linear-gradient(180deg,#3da2ff,#0071e3);display:grid;place-items:center;color:#fff;box-shadow:0 3px 8px rgba(0,113,227,.35),inset 0 .5px 0 rgba(255,255,255,.45)}
+.mark{width:33px;height:33px;border-radius:9px;flex:none;box-shadow:0 3px 8px rgba(11,16,32,.28)}
+.mark img{display:block;width:33px;height:33px}
 .logo b{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
 .logo span{display:block;font-size:8.5px;font-weight:600;color:var(--text2);letter-spacing:.05em;margin-top:1px;white-space:nowrap}
 .navlabel{font-size:11.5px;color:var(--text2);padding:18px 10px 5px;font-weight:700}
@@ -399,7 +400,7 @@ body.dragging .connectguide{outline:2px dashed var(--accent);outline-offset:3px}
 <div class="app">
   <aside class="side">
    <div class="sidescroll">
-    <div class="logo"><div class="mark"><svg class="icn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg></div><div><b>Task Folder</b><span>MAY THE FILE BE WITH YOU</span></div></div>
+    <div class="logo"><div class="mark"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22n%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2326324d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230b1020%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url(%23n)%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%228%22%20r%3D%221.2%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2230%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.5%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2230%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M20%2044L53%2011M44%2044L11%2011%22%20stroke%3D%22%2320d96b%22%20stroke-width%3D%229%22%20opacity%3D%22.35%22%2F%3E%3Cpath%20d%3D%22M20%2044L53%2011M44%2044L11%2011%22%20stroke%3D%22%234dff8a%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M20%2044L53%2011M44%2044L11%2011%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M10%2054L19%2045M54%2054L45%2045%22%20stroke%3D%22%23c7cedb%22%20stroke-width%3D%227%22%2F%3E%3Cpath%20d%3D%22M13%2051L16%2048M51%2051L48%2048%22%20stroke%3D%22%23596579%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2227.5%22%20r%3D%223%22%20fill%3D%22%23eaffef%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2248%22%20r%3D%221.3%22%20fill%3D%22%23ff453a%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2248%22%20r%3D%221.3%22%20fill%3D%22%23ff453a%22%2F%3E%3C%2Fsvg%3E" width="33" height="33" alt="" aria-hidden="true"></div><div><b>Task Folder</b><span>MAY THE FILE BE WITH YOU</span></div></div>
     <div class="peoplebox" id="who-box"></div>
     <div class="peoplebox" id="scope-box"></div>
     <div class="navlabel">表示</div>
