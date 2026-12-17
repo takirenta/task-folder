@@ -1075,7 +1075,7 @@ const BUILTIN_TEMPLATES=[
 会議日+3 議事録 | 議事録を作る | 決まったことだけ先に書く
 会議日+7 結果共有 | 結果を共有する | 記録を関係先へ送る`];
 function parseTemplateText(text){
-  let name="自分の型"; const anchors=[], steps=[];
+  let name="自分の型"; const anchors=[], steps=[]; let tags=[];
   for(const raw of String(text||"").split(/\r?\n/)){
     const line=raw.trim(); if(!line) continue;
     let m=line.match(/^名前\s*[:：]\s*(.+)$/);
@@ -1083,6 +1083,9 @@ function parseTemplateText(text){
     m=line.match(/^基準\s*[:：]\s*(.+)$/);
     if(m){ for(const a of m[1].split(/[、,]/).map(x=>x.trim()).filter(Boolean))
       if(!anchors.includes(a)) anchors.push(a); continue; }
+    /* 型全体にいつも付けるタグ。行がない古い型はタグなしのまま読む */
+    m=line.match(/^タグ\s*[:：]\s*(.*)$/);
+    if(m){ tags=cleanTags(tags.concat(m[1].split(/[,，、]/))); continue; }
     /* 線に出る名前は省略可（「入札日-35 | 仕様書を作る」）。名前ありの旧形式も読む */
     m=line.match(/^(\S+?)([+-]\d+)?(?:\s+([^|]+?))?\s*\|\s*([^|]+?)(?:\s*\|\s*(.*))?$/);
     if(!m) throw new Error("読めない行があります：「"+line+"」");
@@ -1093,7 +1096,7 @@ function parseTemplateText(text){
       nextAction:String(m[5]||"").trim()});
   }
   if(!steps.length) throw new Error("段階が1つもありません。");
-  return {name,anchors,steps,text:String(text||"").trim()};
+  return {name,anchors,tags,steps,text:String(text||"").trim()};
 }
 function templateList(){
   const out=BUILTIN_TEMPLATES.map((text,i)=>({key:"builtin:"+i,ownId:"",...parseTemplateText(text)}));
@@ -1142,7 +1145,13 @@ function openTemplateCreate(initialKey){
       caseInput.placeholder=current.name==="会議"?"例：定例連絡会議":"例：庁舎案内表示改修業務委託";
       const tagInput=textInput(tagName,"template-tag"); tagInput.placeholder="案件タグ";
       const g=el("div","grid2");
-      g.append(field("案件名",caseInput),field("タグ",tagInput)); body.append(g);
+      g.append(field("案件名",caseInput),field("案件タグ",tagInput)); body.append(g);
+      /* 型のタグはこの回だけの控え。外しても足しても、型そのものは変わらない。
+         型を切り替えると paint し直すので、前の型の変更は持ち越さない。 */
+      const runTags=tagEditor(current.tags||[]);
+      runTags.node.id="template-run-tags";
+      runTags.input.setAttribute("aria-label","型のタグ");
+      body.append(field("型のタグ（この回だけ変更できます）",runTags.node));
       const preview=el("div","template-preview"); preview.id="template-preview"; body.append(preview);
       const anchorInputs={};
       if(current.anchors.length){
@@ -1174,7 +1183,7 @@ function openTemplateCreate(initialKey){
             title:step.title.includes("{案件}") ? step.title.replaceAll("{案件}",caseName)
               : caseName+"："+step.title,
             due:templateDue(step,anchors),status:"未着手",nextAction:step.nextAction,
-            tags:[tagName],createdAt:now,updatedAt:now,statusChangedAt:now,
+            tags:cleanTags([tagName,...runTags.getTags()]),createdAt:now,updatedAt:now,statusChangedAt:now,
             flow:{id:flowId,case:caseName,template:current.name,order:i,label:step.label||step.title}};
           data.tasks.push(t); made.push(t);
         }
@@ -1230,8 +1239,10 @@ function openTemplateCreate(initialKey){
     paint();
   });
 }
-function templateTextOf(name,anchors,steps){
+function templateTextOf(name,anchors,steps,tags){
   const lines=["名前: "+name];
+  const clean=cleanTags(tags||[]);
+  if(clean.length) lines.push("タグ: "+clean.join("、"));
   if(anchors.length) lines.push("基準: "+anchors.join("、"));
   for(const s of steps)
     lines.push((s.anchor||"日付なし")+(s.anchor&&s.offset>0?"+"+s.offset:s.anchor&&s.offset<0?s.offset:"")
@@ -1241,7 +1252,7 @@ function templateTextOf(name,anchors,steps){
 /* 型の編集は表で。文字形式は係の人と渡し合うときだけ、奥に置く。 */
 function openTemplateEditor(source,origin){
   /* 既定はブランク。既存の型は、画面の中で明示的に選んで読み込んだときだけ入る */
-  if(!source){ source={name:"",anchors:[],steps:[],ownId:"",key:""}; origin="blank"; }
+  if(!source){ source={name:"",anchors:[],tags:[],steps:[],ownId:"",key:""}; origin="blank"; }
   origin=origin||(source.ownId?"own":"builtin");
   let seq=0;
   const anchors=source.anchors.map(name=>({id:"a"+(++seq),name}));
@@ -1275,6 +1286,10 @@ function openTemplateEditor(source,origin){
     nameInput.addEventListener("input",()=>{ draft.name=nameInput.value; nameInput.classList.remove("invalid"); });
     const anchorsBox=el("div","tpl-anchors"); anchorsBox.id="template-anchors";
     m.append(field("型の名前",nameInput));
+    const defaultTags=tagEditor(source.tags||[]);
+    defaultTags.node.id="template-default-tags";
+    defaultTags.input.setAttribute("aria-label","いつも付けるタグ");
+    m.append(field("いつも付けるタグ",defaultTags.node));
     const head=el("div","tpl-row tpl-head");
     for(const h of ["やること","次の一手","線に出る名前（空でよい）","期限（任意）",""]) head.append(el("span","",h));
     m.append(head);
@@ -1425,11 +1440,11 @@ function openTemplateEditor(source,origin){
         if(first){ first.scrollIntoView({block:"nearest"}); first.focus(); }
         return null;
       }
-      return {name,anchors:usedAnchors.map(a=>a.name.trim()),steps};
+      return {name,anchors:usedAnchors.map(a=>a.name.trim()),tags:defaultTags.getTags(),steps};
     }
     function save(){
       const v=validate(); if(!v) return;
-      const text=templateTextOf(v.name,v.anchors,v.steps);
+      const text=templateTextOf(v.name,v.anchors,v.steps,v.tags);
       let saved=origin==="own" ? data.templates.find(x=>x.id===source.ownId) : null;
       if(saved) saved.text=text;
       else { saved={id:uid(),text}; data.templates.push(saved); }
@@ -1441,7 +1456,7 @@ function openTemplateEditor(source,origin){
         openTemplateText("","",()=>openTemplateEditor()); return;
       }
       const v=validate(); if(!v) return;
-      openTemplateText(templateTextOf(v.name,v.anchors,v.steps),
+      openTemplateText(templateTextOf(v.name,v.anchors,v.steps,v.tags),
         origin==="own"?source.ownId:"",()=>openTemplateEditor({...source,...v},origin));
     });
     asText.id="template-text-open";
@@ -1467,7 +1482,7 @@ function openTemplateText(text,ownId,back){
   modal(m=>{
     m.classList.add("template-modal");
     m.append(el("h2","","文字でコピー・貼る"));
-    m.append(el("p","","1行が1段階です。「入札日-35 仕様書 | 仕様書を作る | 前年度の仕様書を開く」のように、基準日からの日数、線に出る名前、やること、次の一手を書きます。線に出る名前は「入札日-35 | 仕様書を作る」のように省いてもかまいません。期限を持たない段階は「日付なし | 仕様書を作る」と書きます。コピーして係の人に渡し、もらった人はここへ貼って自分の型にできます。"));
+    m.append(el("p","","1行が1段階です。「入札日-35 仕様書 | 仕様書を作る | 前年度の仕様書を開く」のように、基準日からの日数、線に出る名前、やること、次の一手を書きます。線に出る名前は「入札日-35 | 仕様書を作る」のように省いてもかまいません。期限を持たない段階は「日付なし | 仕様書を作る」と書きます。いつも付けるタグは「タグ: 契約、入札」の1行です。コピーして係の人に渡し、もらった人はここへ貼って自分の型にできます。"));
     const ta=document.createElement("textarea"); ta.id="template-text"; ta.rows=15; ta.spellcheck=false;
     ta.value=text||""; m.append(field("型",ta));
     const msg=el("div","note"); msg.id="template-text-msg"; m.append(msg);
