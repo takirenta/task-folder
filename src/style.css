@@ -325,33 +325,7 @@ button.tag.picked{box-shadow:inset 0 0 0 1.6px currentColor}
 .template-step-main b{flex:none;min-width:64px}
 .template-step-main span{color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .template-step-date{flex:none;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.flowcard{margin:16px 36px 2px;padding:15px 18px 12px;border:.5px solid var(--sep2);border-radius:19px;background:linear-gradient(180deg,var(--bg2),transparent);overflow:hidden}
-.flowhead{display:flex;align-items:baseline;gap:12px;padding:0 2px 4px}
-.flowhead b{font-size:14px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.flowhead span{margin-left:auto;flex:none;color:var(--text2);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
-.flowscroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--fill2) transparent;padding:8px 2px 4px}
-.flowsteps{display:flex}
-.flowstep{position:relative;flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--text2);padding:0 2px;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit}
-.flowseg{position:absolute;top:12px;left:calc(50% + 15px);width:calc(100% - 30px);height:4px;border-radius:980px;background:var(--fill2);overflow:hidden}
-.flowseg.lit{background:linear-gradient(90deg,#30d158,var(--accent));box-shadow:0 0 9px rgba(10,132,255,.72),0 0 3px rgba(48,209,88,.8)}
-.flownode{position:relative;z-index:1;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--fill2);color:#fff;font-size:13px;font-weight:800;transition:transform .13s,box-shadow .13s,border-color .13s}
-.flowstep:hover .flownode{transform:scale(1.1)}
-.flowstep.done{color:var(--text)}
-.flowstep.done .flownode{background:linear-gradient(180deg,#43d16c,#159a4c);border-color:transparent;box-shadow:0 0 11px rgba(48,209,88,.58),inset 0 .5px 0 rgba(255,255,255,.5)}
-.flowstep.active .flownode{border-color:var(--accent)}
-.flowstep.current{color:var(--text)}
-.flowstep.current .flownode{border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft),0 0 15px rgba(10,132,255,.62)}
-.flowstep.current .flownode::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
-.flowstep.late{color:var(--red)}
-.flowstep.late .flownode{border-color:var(--red);box-shadow:0 0 0 5px var(--red-bg),0 0 13px rgba(255,69,58,.5)}
-.flowstep.late .flownode::after{background:var(--red);box-shadow:0 0 8px var(--red)}
-.flowstep.selected .flowlabel{text-decoration:underline;text-underline-offset:3px}
-.flowlabel{max-width:100%;font-size:11.5px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.flowdate{font-size:10.5px;color:var(--text3);font-variant-numeric:tabular-nums;line-height:1}
-.flowstep.late .flowdate{color:var(--red);font-weight:700}
-@media(max-width:1300px){.flowcard{margin-left:26px;margin-right:26px}}
-@media(max-width:700px){.template-step-main span{display:none}.template-preview-head span{display:none}.flowcard{margin-left:16px;margin-right:16px}}
-@media print{.flowcard{margin-left:0;margin-right:0}.flowscroll{overflow:visible}}
+@media(max-width:700px){.template-step-main span{display:none}.template-preview-head span{display:none}}
 /* 型の編集は表で */
 .modal.template-editor{width:min(1060px,100%)}
 .tpl-top{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}

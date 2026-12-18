@@ -173,7 +173,6 @@ let view="today", scope="me", scopeTouched=false, selected="", query="", visible
 let tagFilter=[], tagMode="all", tagQuery="", tagsExpanded=false;
 let listLimit=200, listLimitContext="", ownSig="";
 let lastImport=null;
-let pinnedFlow=null;   /* 線から選んだ完了段階を、その絞り込みの間だけ一覧にも出す */
 const lingeringDone=new Map();   /* 完了済みだが、今の一覧に10秒だけ残す表示状態 */
 /* 4つ目は表示切替の1文字キー。Today / Week / Check / Undated / All / Done。 */
 const VIEWS=[["today","今日","today","t"],["week","今週","week","w"],["alert","要確認","alert","c"],["undated","期限なし","undated","u"],["all","すべて","all","a"],["done","完了","done","d"]];
@@ -750,7 +749,6 @@ function renderHead(){
     f.append(bar);
   }
   const cards=$("cards"); cards.textContent="";
-  if(!query&&tagFilter.length===1) renderFlows(cards);
   if(!query&&view==="alert"&&!tagFilter.length){
     const today=todayStr();
     const c=el("div","cards");
@@ -789,10 +787,6 @@ function currentItems(){
     if(!t||t.status!=="完了"){ clearLingeringDone(id); continue; }
     const x={kind:"task",owner:ME,t};
     if(!seen.has(keyOf(x))) list.push(x);
-  }
-  if(!query && pinnedFlow && pinnedFlow.context===listContext() && !seen.has(pinnedFlow.key)){
-    const x=scopedTasks().find(v=>keyOf(v)===pinnedFlow.key);
-    if(x&&matchesTagFilter(x)) list.push(x);
   }
   /* 検索では古い完了が未完了を押し出さないよう、未完了を先に置く。 */
   return query ? [...sortItems(list.filter(x=>x.t.status!=="完了")),
@@ -1194,7 +1188,7 @@ function openTemplateCreate(initialKey){
           data.tasks.push(t); made.push(t);
         }
         closeModal(); clearSearch(); scope="me"; scopeTouched=true; view="all";
-        tagFilter=[tagName]; tagMode="all"; pinnedFlow=null;
+        tagFilter=[tagName]; tagMode="all";
         selected="task:"+ME+":"+made[0].id; commit();
       });
       create.id="template-create";
@@ -1545,53 +1539,6 @@ function templateTextFromTag(tag){
   }
   return lines.join("\n");
 }
-/* 線は進み方の表示だけ。飛ばして終わった段階は丸だけ埋め、線は嘘をつかない。 */
-function renderFlows(box){
-  const groups=new Map();
-  for(const x of scopedTasks()){
-    const f=x.t.flow;
-    if(!f||!f.id||!hasTag(x,tagFilter[0])) continue;
-    const key=x.owner+":"+f.id;
-    if(!groups.has(key)) groups.set(key,[]);
-    groups.get(key).push(x);
-  }
-  for(const steps of groups.values()){
-    steps.sort((a,b)=>(a.t.flow.order??999)-(b.t.flow.order??999)
-      || String(a.t.due||"").localeCompare(String(b.t.due||"")));
-    const f=steps[0].t.flow, done=steps.filter(x=>x.t.status==="完了").length;
-    let current=steps.findIndex(x=>x.t.status!=="完了");
-    if(current<0) current=steps.length;
-    const card=el("section","flowcard"); card.dataset.flow=f.id;
-    const head=el("div","flowhead");
-    head.append(el("b","",f.case||tagFilter[0]),
-      el("span","",(f.template?f.template+"　":"")+done+" / "+steps.length+" 完了"));
-    card.append(head);
-    const scroll=el("div","flowscroll"), track=el("div","flowsteps");
-    track.style.minWidth=Math.max(520,steps.length*62)+"px";
-    steps.forEach((x,i)=>{
-      const t=x.t, isDone=t.status==="完了";
-      const late=!isDone&&t.due&&t.due<todayStr();
-      const b=el("button","flowstep"+(isDone?" done":"")+(i===current?" current":"")
-        +(late?" late":"")+(!isDone&&(t.status==="対応中"||t.status==="返事待ち")?" active":"")
-        +(keyOf(x)===selected?" selected":""));
-      b.type="button"; b.dataset.label=t.flow.label||""; b.dataset.key=keyOf(x);
-      b.title=t.title+"　"+fmtFullDate(t.due)+"　"+t.status;
-      b.setAttribute("aria-label",b.title);
-      if(i<steps.length-1) b.append(el("span","flowseg"+(i<current?" lit":"")));
-      b.append(el("span","flownode",isDone?"✓":""),
-        el("span","flowlabel",t.flow.label||t.title),
-        el("span","flowdate",fmtDate(t.due)));
-      b.addEventListener("click",()=>{
-        pinnedFlow={key:keyOf(x),context:listContext()}; selected=keyOf(x); render();
-        const r=document.querySelector('.row[data-key="'+CSS.escape(selected)+'"]');
-        if(r) r.scrollIntoView({block:"nearest"});
-      });
-      track.append(b);
-    });
-    scroll.append(track); card.append(scroll); box.append(card);
-  }
-}
-
 /* ---------- フォルダと保存 ---------- */
 function idb(){
   return new Promise((res,rej)=>{
