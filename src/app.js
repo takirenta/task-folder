@@ -370,7 +370,13 @@ function holdDone(t,previousStatus){
 }
 
 /* ---------- タグ。台帳の索引 ---------- */
-function tagClass(name){ let h=0; for(const c of String(name||"")) h=(h*31+c.charCodeAt(0))>>>0; return "c"+(h%5); }
+function tagHue(name){
+  let h=0; for(const c of String(name||"")) h=(h*31+c.charCodeAt(0))>>>0;
+  /* fmix32 で攪拌してから色相にする。素朴な % のままだと日本語タグで特定色に寄る */
+  h^=h>>>16; h=Math.imul(h,0x85ebca6b); h^=h>>>13; h=Math.imul(h,0xc2b2ae35); h^=h>>>16;
+  return (h>>>0)%360;
+}
+function tagColored(node,name){ node.classList.add("tagc"); node.style.setProperty("--th",String(tagHue(name))); return node; }
 function tagCounts(list){
   const m=new Map();
   for(const x of list) if(x.t.status!=="完了")
@@ -415,7 +421,7 @@ function pruneTagFilter(tags){
 }
 function tagChip(name){
   const on=!query&&tagPicked(name);
-  const b=el("button","tag "+tagClass(name)+(on?" picked":""),"#"+name); b.type="button";
+  const b=tagColored(el("button","tag"+(on?" picked":""),"#"+name),name); b.type="button";
   b.setAttribute("aria-pressed",String(on));
   b.title=on?"タグ「"+name+"」を絞り込みから外す":"タグ「"+name+"」で絞る";
   b.addEventListener("click",e=>{ e.stopPropagation(); toggleTagFilter(name); });
@@ -438,7 +444,7 @@ function tagEditor(initial,onChange){
     menu=el("div","suggest");
     for(const [name,n] of cs){
       const b=el("button"); b.type="button"; b.dataset.tag=name;
-      b.append(el("span","hash "+tagClass(name),"#"),el("span","tagname",name),el("span","n",String(n)));
+      b.append(tagColored(el("span","hash","#"),name),el("span","tagname",name),el("span","n",String(n)));
       b.addEventListener("mousedown",e=>{ e.preventDefault(); add([name]); });
       menu.append(b);
     }
@@ -447,7 +453,7 @@ function tagEditor(initial,onChange){
   function paint(){
     box.textContent="";
     for(const name of tags){
-      const c=el("span","chip "+tagClass(name));
+      const c=tagColored(el("span","chip"),name);
       c.append(document.createTextNode("#"+name));
       const x=el("button","","×"); x.type="button"; x.title="タグを外す";
       x.addEventListener("click",()=>{ tags=tags.filter(t=>t!==name); changed(); input.focus(); });
@@ -639,7 +645,7 @@ function renderTags(){
   for(const [name,n] of shown){
     const b=el("button","item"+(!query&&tagPicked(name)?" on":"")); b.type="button"; b.dataset.tag=name;
     b.setAttribute("aria-pressed",String(!query&&tagPicked(name)));
-    b.append(el("span","hash "+tagClass(name),"#"),el("span","tagname",name),el("span","n",String(n)));
+    b.append(tagColored(el("span","hash","#"),name),el("span","tagname",name),el("span","n",String(n)));
     b.addEventListener("click",()=>toggleTagFilter(name));
     nav.append(b);
   }
@@ -670,7 +676,7 @@ function openTagPicker(){
         const b=el("button","item"+(i===cursor?" cursor":"")); b.type="button"; b.dataset.tag=name;
         b.setAttribute("aria-pressed",String(!query&&tagPicked(name)));
         b.append(el("span","checkmark",tagPicked(name)?"✓":""),
-          el("span","hash "+tagClass(name),"#"),el("span","tagname",name),el("span","n",String(n)));
+          tagColored(el("span","hash","#"),name),el("span","tagname",name),el("span","n",String(n)));
         b.addEventListener("click",()=>{ cursor=i; toggleTagFilter(name); paint(); q.focus(); });
         list.append(b);
       });
@@ -725,7 +731,7 @@ function renderHead(){
   if(!query&&tagFilter.length){
     const bar=el("div","filterbar"); bar.append(el("span","","絞り込み中"));
     for(const n of tagFilter){
-      const c=el("span","chip "+tagClass(n)); c.append(document.createTextNode("#"+n));
+      const c=tagColored(el("span","chip"),n); c.append(document.createTextNode("#"+n));
       const x=el("button","","×"); x.type="button"; x.title="外す";
       x.addEventListener("click",()=>toggleTagFilter(n)); c.append(x); bar.append(c);
     }

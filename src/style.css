@@ -13,7 +13,6 @@
  --shadow:0 24px 70px rgba(0,0,0,.22),0 2px 10px rgba(0,0,0,.1);
  --wall:radial-gradient(720px 520px at 8% -6%,rgba(90,150,255,.34),transparent 62%),radial-gradient(640px 520px at 102% 108%,rgba(255,150,180,.24),transparent 62%),radial-gradient(560px 440px at 78% -10%,rgba(120,220,210,.2),transparent 60%),linear-gradient(140deg,#e7edf5,#f5f5f7 46%,#f2eaf0);
  --v-today:#0060c9;--v-week:#d70015;--v-waiting:#00707d;--v-alert:#c25100;--v-undated:#00707d;--v-all:#1d1d1f;--v-done:#248a3d;
- --t0:#0040c9;--t1:#1d7a38;--t2:#9a5b00;--t3:#5e35b8;--t4:#55555a;
  --ring:rgba(0,113,227,.5)
 }
 :root[data-theme="dark"]{
@@ -29,7 +28,6 @@
  --shadow:0 24px 70px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.4);
  --wall:radial-gradient(720px 520px at 8% -6%,rgba(30,80,190,.5),transparent 62%),radial-gradient(640px 520px at 102% 108%,rgba(150,50,110,.36),transparent 62%),radial-gradient(560px 440px at 78% -10%,rgba(10,110,120,.32),transparent 60%),linear-gradient(140deg,#171b26,#1b1b1f 46%,#221922);
  --v-today:#409cff;--v-week:#ff6961;--v-waiting:#40c8e0;--v-alert:#ffb340;--v-undated:#40c8e0;--v-all:#f5f5f7;--v-done:#30d158;
- --t0:#64b5ff;--t1:#4ade80;--t2:#ffb340;--t3:#da8fff;--t4:#c7c7cc;
  --ring:rgba(10,132,255,.6)
 }
 @media(prefers-color-scheme:dark){
@@ -46,7 +44,6 @@
  --shadow:0 24px 70px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.4);
  --wall:radial-gradient(720px 520px at 8% -6%,rgba(30,80,190,.5),transparent 62%),radial-gradient(640px 520px at 102% 108%,rgba(150,50,110,.36),transparent 62%),radial-gradient(560px 440px at 78% -10%,rgba(10,110,120,.32),transparent 60%),linear-gradient(140deg,#171b26,#1b1b1f 46%,#221922);
  --v-today:#409cff;--v-week:#ff6961;--v-waiting:#40c8e0;--v-alert:#ffb340;--v-undated:#40c8e0;--v-all:#f5f5f7;--v-done:#30d158;
- --t0:#64b5ff;--t1:#4ade80;--t2:#ffb340;--t3:#da8fff;--t4:#c7c7cc;
  --ring:rgba(10,132,255,.6)
 }
 }
@@ -150,9 +147,12 @@ kbd{background:var(--fill);border:0;border-radius:5px;padding:1px 6px;font-size:
    理由の末尾の全角空白が札の右の余白になる。 */
 .row[data-key^="task:"] .sub .reason{background:#ffe0b0;color:#3a2400;font-weight:700;border-radius:7px;padding:2px 0 2px 7px;margin-right:2px}
 .tag{font-size:11.5px;border-radius:980px;padding:2.5px 10px;white-space:nowrap;font-weight:600}
-.c0{background:rgba(0,122,255,.13);color:var(--t0)}.c1{background:rgba(52,199,89,.15);color:var(--t1)}
-.c2{background:rgba(255,149,0,.16);color:var(--t2)}.c3{background:rgba(175,82,222,.14);color:var(--t3)}
-.c4{background:var(--fill);color:var(--t4)}
+/* タグ色（案B）: 色相 --th だけをタグ名から決め、彩度・明度は固定。背景は薄く、文字は濃く */
+.tagc{background:hsl(var(--th,0) 70% 50% / .14);color:hsl(var(--th,0) 75% 32%)}
+:root[data-theme="dark"] .tagc{background:hsl(var(--th,0) 80% 65% / .22);color:hsl(var(--th,0) 90% 78%)}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .tagc{background:hsl(var(--th,0) 80% 65% / .22);color:hsl(var(--th,0) 90% 78%)}
+}
 .rowlead{width:27px;flex:none;display:grid;place-items:center}
 .due{flex:none;width:116px;white-space:nowrap}
 .due b{display:block;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.35}

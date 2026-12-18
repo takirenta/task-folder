@@ -21,7 +21,6 @@
  --shadow:0 24px 70px rgba(0,0,0,.22),0 2px 10px rgba(0,0,0,.1);
  --wall:radial-gradient(720px 520px at 8% -6%,rgba(90,150,255,.34),transparent 62%),radial-gradient(640px 520px at 102% 108%,rgba(255,150,180,.24),transparent 62%),radial-gradient(560px 440px at 78% -10%,rgba(120,220,210,.2),transparent 60%),linear-gradient(140deg,#e7edf5,#f5f5f7 46%,#f2eaf0);
  --v-today:#0060c9;--v-week:#d70015;--v-waiting:#00707d;--v-alert:#c25100;--v-undated:#00707d;--v-all:#1d1d1f;--v-done:#248a3d;
- --t0:#0040c9;--t1:#1d7a38;--t2:#9a5b00;--t3:#5e35b8;--t4:#55555a;
  --ring:rgba(0,113,227,.5)
 }
 :root[data-theme="dark"]{
@@ -37,7 +36,6 @@
  --shadow:0 24px 70px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.4);
  --wall:radial-gradient(720px 520px at 8% -6%,rgba(30,80,190,.5),transparent 62%),radial-gradient(640px 520px at 102% 108%,rgba(150,50,110,.36),transparent 62%),radial-gradient(560px 440px at 78% -10%,rgba(10,110,120,.32),transparent 60%),linear-gradient(140deg,#171b26,#1b1b1f 46%,#221922);
  --v-today:#409cff;--v-week:#ff6961;--v-waiting:#40c8e0;--v-alert:#ffb340;--v-undated:#40c8e0;--v-all:#f5f5f7;--v-done:#30d158;
- --t0:#64b5ff;--t1:#4ade80;--t2:#ffb340;--t3:#da8fff;--t4:#c7c7cc;
  --ring:rgba(10,132,255,.6)
 }
 @media(prefers-color-scheme:dark){
@@ -54,7 +52,6 @@
  --shadow:0 24px 70px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.4);
  --wall:radial-gradient(720px 520px at 8% -6%,rgba(30,80,190,.5),transparent 62%),radial-gradient(640px 520px at 102% 108%,rgba(150,50,110,.36),transparent 62%),radial-gradient(560px 440px at 78% -10%,rgba(10,110,120,.32),transparent 60%),linear-gradient(140deg,#171b26,#1b1b1f 46%,#221922);
  --v-today:#409cff;--v-week:#ff6961;--v-waiting:#40c8e0;--v-alert:#ffb340;--v-undated:#40c8e0;--v-all:#f5f5f7;--v-done:#30d158;
- --t0:#64b5ff;--t1:#4ade80;--t2:#ffb340;--t3:#da8fff;--t4:#c7c7cc;
  --ring:rgba(10,132,255,.6)
 }
 }
@@ -158,9 +155,12 @@ kbd{background:var(--fill);border:0;border-radius:5px;padding:1px 6px;font-size:
    理由の末尾の全角空白が札の右の余白になる。 */
 .row[data-key^="task:"] .sub .reason{background:#ffe0b0;color:#3a2400;font-weight:700;border-radius:7px;padding:2px 0 2px 7px;margin-right:2px}
 .tag{font-size:11.5px;border-radius:980px;padding:2.5px 10px;white-space:nowrap;font-weight:600}
-.c0{background:rgba(0,122,255,.13);color:var(--t0)}.c1{background:rgba(52,199,89,.15);color:var(--t1)}
-.c2{background:rgba(255,149,0,.16);color:var(--t2)}.c3{background:rgba(175,82,222,.14);color:var(--t3)}
-.c4{background:var(--fill);color:var(--t4)}
+/* タグ色（案B）: 色相 --th だけをタグ名から決め、彩度・明度は固定。背景は薄く、文字は濃く */
+.tagc{background:hsl(var(--th,0) 70% 50% / .14);color:hsl(var(--th,0) 75% 32%)}
+:root[data-theme="dark"] .tagc{background:hsl(var(--th,0) 80% 65% / .22);color:hsl(var(--th,0) 90% 78%)}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme="light"]) .tagc{background:hsl(var(--th,0) 80% 65% / .22);color:hsl(var(--th,0) 90% 78%)}
+}
 .rowlead{width:27px;flex:none;display:grid;place-items:center}
 .due{flex:none;width:116px;white-space:nowrap}
 .due b{display:block;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.35}
@@ -842,7 +842,13 @@ function holdDone(t,previousStatus){
 }
 
 /* ---------- タグ。台帳の索引 ---------- */
-function tagClass(name){ let h=0; for(const c of String(name||"")) h=(h*31+c.charCodeAt(0))>>>0; return "c"+(h%5); }
+function tagHue(name){
+  let h=0; for(const c of String(name||"")) h=(h*31+c.charCodeAt(0))>>>0;
+  /* fmix32 で攪拌してから色相にする。素朴な % のままだと日本語タグで特定色に寄る */
+  h^=h>>>16; h=Math.imul(h,0x85ebca6b); h^=h>>>13; h=Math.imul(h,0xc2b2ae35); h^=h>>>16;
+  return (h>>>0)%360;
+}
+function tagColored(node,name){ node.classList.add("tagc"); node.style.setProperty("--th",String(tagHue(name))); return node; }
 function tagCounts(list){
   const m=new Map();
   for(const x of list) if(x.t.status!=="完了")
@@ -887,7 +893,7 @@ function pruneTagFilter(tags){
 }
 function tagChip(name){
   const on=!query&&tagPicked(name);
-  const b=el("button","tag "+tagClass(name)+(on?" picked":""),"#"+name); b.type="button";
+  const b=tagColored(el("button","tag"+(on?" picked":""),"#"+name),name); b.type="button";
   b.setAttribute("aria-pressed",String(on));
   b.title=on?"タグ「"+name+"」を絞り込みから外す":"タグ「"+name+"」で絞る";
   b.addEventListener("click",e=>{ e.stopPropagation(); toggleTagFilter(name); });
@@ -910,7 +916,7 @@ function tagEditor(initial,onChange){
     menu=el("div","suggest");
     for(const [name,n] of cs){
       const b=el("button"); b.type="button"; b.dataset.tag=name;
-      b.append(el("span","hash "+tagClass(name),"#"),el("span","tagname",name),el("span","n",String(n)));
+      b.append(tagColored(el("span","hash","#"),name),el("span","tagname",name),el("span","n",String(n)));
       b.addEventListener("mousedown",e=>{ e.preventDefault(); add([name]); });
       menu.append(b);
     }
@@ -919,7 +925,7 @@ function tagEditor(initial,onChange){
   function paint(){
     box.textContent="";
     for(const name of tags){
-      const c=el("span","chip "+tagClass(name));
+      const c=tagColored(el("span","chip"),name);
       c.append(document.createTextNode("#"+name));
       const x=el("button","","×"); x.type="button"; x.title="タグを外す";
       x.addEventListener("click",()=>{ tags=tags.filter(t=>t!==name); changed(); input.focus(); });
@@ -1111,7 +1117,7 @@ function renderTags(){
   for(const [name,n] of shown){
     const b=el("button","item"+(!query&&tagPicked(name)?" on":"")); b.type="button"; b.dataset.tag=name;
     b.setAttribute("aria-pressed",String(!query&&tagPicked(name)));
-    b.append(el("span","hash "+tagClass(name),"#"),el("span","tagname",name),el("span","n",String(n)));
+    b.append(tagColored(el("span","hash","#"),name),el("span","tagname",name),el("span","n",String(n)));
     b.addEventListener("click",()=>toggleTagFilter(name));
     nav.append(b);
   }
@@ -1142,7 +1148,7 @@ function openTagPicker(){
         const b=el("button","item"+(i===cursor?" cursor":"")); b.type="button"; b.dataset.tag=name;
         b.setAttribute("aria-pressed",String(!query&&tagPicked(name)));
         b.append(el("span","checkmark",tagPicked(name)?"✓":""),
-          el("span","hash "+tagClass(name),"#"),el("span","tagname",name),el("span","n",String(n)));
+          tagColored(el("span","hash","#"),name),el("span","tagname",name),el("span","n",String(n)));
         b.addEventListener("click",()=>{ cursor=i; toggleTagFilter(name); paint(); q.focus(); });
         list.append(b);
       });
@@ -1197,7 +1203,7 @@ function renderHead(){
   if(!query&&tagFilter.length){
     const bar=el("div","filterbar"); bar.append(el("span","","絞り込み中"));
     for(const n of tagFilter){
-      const c=el("span","chip "+tagClass(n)); c.append(document.createTextNode("#"+n));
+      const c=tagColored(el("span","chip"),n); c.append(document.createTextNode("#"+n));
       const x=el("button","","×"); x.type="button"; x.title="外す";
       x.addEventListener("click",()=>toggleTagFilter(n)); c.append(x); bar.append(c);
     }
